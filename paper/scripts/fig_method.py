@@ -33,7 +33,7 @@ def head(x, y, s, size=7.6, color=TEXT, **kw):
 
 
 # --- column 1: inputs
-head(0.5, 30.0, "Inputs (same as labelers)", 7.2, TEXT2)
+head(0.5, 30.0, "Model inputs", 7.2, TEXT2)
 box(0.5, 18.2, 13.5, 10.6, FILL["in"])
 im = Image.open(ROOT / "data/thumbnails/X7D53AQmzkk.jpg").convert("RGB").resize((320, 180))
 ax.imshow(im, extent=(1.3, 13.2, 21.0, 27.7), zorder=3)
@@ -44,7 +44,7 @@ box(0.5, 4.8, 13.5, 7.3, FILL["in"])
 head(1.3, 11.4, "Transcript", 7.2)
 head(1.3, 9.9, "full Bengali auto-captions,\nunpunctuated; median 8.7k\ncharacters (head + tail if\n> 100k)", 6.3, TEXT2,
      linespacing=1.2)
-ax.text(0.5, 3.6, "never shown: channel, summary,\nengagement counts", fontsize=6, color=TEXT2, va="top", linespacing=1.2)
+ax.text(0.5, 3.6, "labelers also had a summary and the\nvideo link; models never see these,\nthe channel or engagement counts", fontsize=6, color=TEXT2, va="top", linespacing=1.2)
 
 # --- column 2: the two requests
 head(17.0, 30.0, "Two separate requests to each LLM", 7.2, TEXT2)

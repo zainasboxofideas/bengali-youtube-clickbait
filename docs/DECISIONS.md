@@ -367,7 +367,7 @@ Found: 178 videos had two labels from the same person, through two of their full
   37 videos for those 2 models (flag `transcript_fallback` in the result files); all other models and videos keep
   the frozen input. Report in the methods section. The generative models accept ≥262k tokens and are not affected.
 - **Failure policy (recommended to PI).** A refusal by the model (e.g. Gemini Decision 2's content filter: 6
-  videos, 5 of them religious) counts as a wrong answer in the headline results, because failures are not random
+  videos, 5 of them religious, at the time of writing; after all retries the final count is 9 videos, 8 religious) counts as a wrong answer in the headline results, because failures are not random
   and a deployed filter must answer every video. Coverage is reported per model, and answered-only scores and the
   common-subset comparison go in the appendix.
 - **Generative lineup (PI, 2026-12-30).** Claude Sonnet 5.6 and GPT-6.2 Sol dropped on cost (Bengali tokenizes

@@ -1,0 +1,43 @@
+== Table 5: agreement with the agreeing other two labelers ==
+            group  videos  cb_rate  unanimous  human  models  gemini_decision_2
+    entertainment     712    0.647      0.580  0.806   0.767              0.794
+           health     352    0.614      0.562  0.794   0.801              0.777
+   lifestyle_vlog     186    0.220      0.591  0.813   0.862              0.877
+             news     217    0.332      0.673  0.861   0.885              0.890
+            other     465    0.131      0.727  0.889   0.877              0.904
+politics_talkshow    1397    0.653      0.645  0.845   0.873              0.894
+         religion    1504    0.561      0.517  0.763   0.788              0.804
+           sports     167    0.275      0.635  0.839   0.839              0.815
+             long    4693    0.554      0.592  0.813   0.825              0.841
+            short     307    0.163      0.694  0.872   0.888              0.894
+              all    5000    0.530      0.598  0.817   0.829              0.844
+
+Spearman rho, human vs mean model agreement over 15 categories: 0.868 (p = 2.8e-05)
+
+== google/gemini-decision-2, 2990 unanimous videos ==
+rubric classifier corrects 196 tuned-direct errors (96 clickbait, 100 not) and introduces 74
+mean answer probability among corrected videos, by label:
+label                         0     1
+satire_or_comedy           0.10  0.03
+sensational_style          0.40  0.82
+thumbnail_content_absent   0.51  0.40
+thumbnail_image_fake       0.68  0.62
+thumbnail_promise_unmet    0.54  0.54
+thumbnail_text_misleading  0.35  0.62
+title_bait_and_switch      0.44  0.22
+title_false_claim          0.44  0.32
+title_overhyped            0.22  0.65
+title_withheld_payoff      0.39  0.44
+
+unanimous videos missed by all 6 rubric classifiers: 70 (39 not clickbait, 31 clickbait)
+category
+religion             22
+entertainment        17
+politics_talkshow    13
+lifestyle_vlog        4
+health                4
+gaming                3
+sports                3
+news                  2
+tech                  1
+business_finance      1

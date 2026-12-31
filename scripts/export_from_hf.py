@@ -4,7 +4,8 @@
 
 Writes data/labeled/labeled_3x_2026-12-30.csv, data/labeled/ds_2026-12-30_aggregated.csv,
 data/labeled/ds_2026-12-30_labelers.csv, data/thumbnails/<id>.jpg and data/transcripts/captions/<id>.txt.
-The column names match what bench/*.py and paper/scripts/*.py expect.
+The column names match what bench/*.py and paper/scripts/*.py expect. Meant for a fresh clone: it refuses to
+overwrite existing files under data/ unless --force is given (the authors' own copies hold more columns).
 """
 import argparse
 import glob
@@ -17,7 +18,12 @@ REPO = "bruteforcebun/bengali-youtube-clickbait-5k"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--src", help="local snapshot of the HF dataset repo")
+ap.add_argument("--force", action="store_true", help="overwrite existing files under data/")
 a = ap.parse_args()
+targets = [ROOT / "data/labeled/labeled_3x_2026-12-30.csv", ROOT / "data/labeled/ds_2026-12-30_aggregated.csv",
+           ROOT / "data/labeled/ds_2026-12-30_labelers.csv"]
+if not a.force and any(t.exists() for t in targets):
+    raise SystemExit("data/labeled/ already has label files; pass --force to overwrite them")
 src = Path(a.src) if a.src else None
 if src is None:
     from huggingface_hub import snapshot_download

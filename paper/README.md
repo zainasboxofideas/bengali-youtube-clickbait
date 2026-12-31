@@ -25,7 +25,7 @@ tectonic -X compile main.tex
 ```
 
 The main text is 7 pages, references 2. Figures use the Ubuntu Sans font; thumbnails in Figure 1 are read from
-`data/thumbnails/` (run `scripts/export_from_hf.py` in the project root to get them from the HF release).
+`data/thumbnails/` (on a fresh clone, run `scripts/export_from_hf.py` in the project root to get them from the HF release).
 
 ## Regenerating the figures
 

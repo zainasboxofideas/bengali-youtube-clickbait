@@ -22,25 +22,45 @@ posteriors, folds) is on Hugging Face:
 | `bench/run_generative.py` | Generative-LLM requests with the same inputs and question wording |
 | `bench/analyze_decisions.py` | 5-fold evaluation: predictors, rubric classifier, bootstrap intervals, coefficients, learning curve |
 | `bench/analyze_fold5.py` | Cross-family comparison on fold 5 (Table 3 of the paper) |
+| `bench/analyze_categories.py` | Per-category agreement (Table 5) and the error analysis of Section 6 |
 | `bench/thumb_baselines.py`, `bench/embed_text.py`, `bench/fusion_baselines.py` | Supervised baselines on frozen embeddings (Table 4) |
-| `bench/results/` | Metric tables behind every number in the paper; `model_outputs/` holds every raw model answer (gzipped JSON lines, one per model, task and video) |
+| `bench/results/` | Metric tables and printed analyses behind the numbers in the paper (each written by the script named above); `model_outputs/` holds every raw model answer (gzipped JSON lines, one per model, task and video) |
 | `paper/` | LaTeX source, figure scripts and the compiled PDF |
 
 ## Reproducing the benchmark
 
-Python 3.12; install `pandas numpy scikit-learn scipy timm transformers pillow python-dotenv requests`.
-Model requests need `OPENROUTER_API_KEY` in `.env`; the analysis scripts run from the cached outputs.
+Python 3.12. Install:
 
 ```bash
-python bench/analyze_decisions.py      # Table 2, coefficients, learning curve
-python bench/analyze_fold5.py          # Table 3
-python bench/thumb_baselines.py --backbones efficientnet_b0 resnet50 convnext_tiny clip_vit_b16 siglip_vit_b16
-python bench/embed_text.py && python bench/fusion_baselines.py --thumb clip_vit_b16   # Table 4
+pip install pandas numpy scipy scikit-learn pyarrow huggingface_hub python-dotenv requests pillow \
+            torch torchvision timm transformers sentencepiece matplotlib
 ```
 
-The analysis scripts read the labels from the Hugging Face release (saved locally under `data/labeled/`) and the
-raw answers from `bench/results/decisions/` and `bench/results/generative/`; to use the published copies, unpack
-`bench/results/model_outputs/` there with `gunzip`.
+On a fresh clone, first rebuild the label files, thumbnails and transcripts from the Hugging Face release, and
+unpack the raw model answers:
+
+```bash
+python scripts/export_from_hf.py
+mkdir -p bench/results/decisions bench/results/generative
+for d in decisions generative; do
+  for f in bench/results/model_outputs/$d/*.gz; do gunzip -c "$f" > bench/results/$d/$(basename "$f" .gz); done
+done
+```
+
+Then, from the cached answers (no API calls):
+
+```bash
+python bench/analyze_decisions.py      # Table 2, coefficients (Figure 4), learning curve
+python bench/analyze_fold5.py          # Table 3
+python bench/analyze_categories.py     # Table 5 and the error analysis in Section 6
+python bench/thumb_baselines.py --backbones efficientnet_b0 resnet50 convnext_tiny clip_vit_b16 siglip_vit_b16
+python bench/embed_text.py --encoder bge_m3 --field title
+python bench/embed_text.py --encoder bge_m3 --field transcript      # slow on CPU; we used one A40 GPU
+python bench/embed_text.py --encoder banglabert --field title
+python bench/fusion_baselines.py --thumb clip_vit_b16                # Table 4 (with thumb_baselines)
+```
+
+New model requests (`bench/run_decisions.py`, `bench/run_generative.py`) need `OPENROUTER_API_KEY` in `.env`.
 
 ## Citation
 

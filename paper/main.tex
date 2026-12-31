@@ -56,7 +56,7 @@ Clickbait on video platforms is a mismatch between packaging and product. A view
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/examples.pdf}
-\caption{Three videos from \dataset{}. Labelers judged each one with the transcript available; models receive the same inputs. Left: the thumbnail and title promise danger that the video never shows. Middle: the decision model's direct answer calls it clickbait (0.80), but its rubric answers find no deception except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
+\caption{Three videos from \dataset{}. Labelers judged each one with the transcript available; models receive the title, thumbnail and transcript. Left: the thumbnail and title promise danger that the video never shows. Middle: the decision model's direct answer calls it clickbait (0.80), but its rubric answers find no deception except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
 \label{fig:examples}
 \end{figure*}
 
@@ -156,7 +156,7 @@ The benchmark rubric (\cref{fig:rubric}; frozen before any experiment, SHA-256 \
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method.pdf}
-\caption{Benchmark overview. Each LLM receives the labelers' inputs and answers two separate requests: the direct question and the ten rubric questions of the frozen two-check rubric (wording abbreviated). The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
+\caption{Benchmark overview. Each LLM receives the title, thumbnail and transcript and answers two separate requests: the direct question and the ten rubric questions of the frozen two-check rubric (wording abbreviated). The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
 \label{fig:rubric}
 \end{figure*}
 
@@ -170,7 +170,7 @@ Every model receives the Bengali title, the thumbnail (up to 1280$\times$720) an
 Each LLM answers two separate requests: the \textbf{direct} question, with the definition and both checks summarized, and the ten \textbf{rubric} questions. We derive four predictors: \emph{direct} (probability $\ge 0.5$); \emph{direct, tuned} (cutoff maximizing macro-F1 on training data); \emph{any feature} (the rubric's literal rule: any deception feature $\ge 0.5$); and the \emph{rubric classifier}, $P(\text{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^\top\mathbf{x})$ on the ten probabilities, with the L2 strength chosen by channel-grouped inner cross-validation. It has eleven parameters, and its standardized coefficients are comparable across features and models.
 
 \paragraph{Protocol}
-Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cross-validation over all 5,000 videos: trained predictors are fitted on four folds and predict the fifth. For the comparison across model families, every model is trained on the same 250 videos from folds 1--4 (stratified by label) and tested on fold 5; generative models were run only on these videos. A refusal, content-filter block or unparseable reply counts as wrong, because failures are not random (five of six videos blocked by Gemini Decision 2 are religious). The headline metric is macro-F1 against the majority label; we also report AUC and expected calibration error (ECE, ten bins; \citealp{guo2017calibration}). ECE and correlations with the vote share are computed on answered videos only, since a substituted probability is not the model's. Videos of a channel are not independent, so 95\% intervals come from a bootstrap over channels \citep{field2007bootstrap} with 1,000 replicates (300 for the coefficient intervals of \cref{sec:analysis}), paired for differences.
+Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cross-validation over all 5,000 videos: trained predictors are fitted on four folds and predict the fifth. For the comparison across model families, every model is trained on the same 250 videos from folds 1--4 (stratified by label) and tested on fold 5; generative models were run only on these videos. A refusal, content-filter block or unparseable reply counts as wrong, because failures are not random (eight of the nine videos blocked by Gemini Decision 2's content filter are religious). The headline metric is macro-F1 against the majority label; we also report AUC and expected calibration error (ECE, ten bins; \citealp{guo2017calibration}). ECE and correlations with the vote share are computed on answered videos only, since a substituted probability is not the model's. Videos of a channel are not independent, so 95\% intervals come from a bootstrap over channels \citep{field2007bootstrap} with 1,000 replicates (300 for the coefficient intervals of \cref{sec:analysis}), paired for differences.
 
 %% ===========================================================================
 \section{Results}
