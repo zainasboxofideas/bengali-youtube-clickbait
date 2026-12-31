@@ -1,0 +1,550 @@
+%% main.tex -- Bengali YouTube clickbait dataset and benchmark
+%% Elsevier elsarticle class, author-year citations (elsarticle-harv).
+%% Written for Information Processing & Management; retargeting to Expert Systems
+%% with Applications needs only the journal name below and the highlights length check.
+%% Red text = placeholder (see macros.tex and NOTES_FOR_PI.md).
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{enumitem}
+\usepackage{lineno}
+\input{macros}
+
+\journal{Information Processing \& Management}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Promise versus delivery: a multimodal Bengali YouTube clickbait dataset with transcripts, and a rubric-based benchmark of decision models and multimodal LLMs}
+
+%% Authors and affiliations: the PI fills these in. Do not invent affiliations.
+\author[aff1]{Author One (PI to fill)\corref{cor1}}
+\ead{corresponding.author@example.org}% PI: replace
+\author[aff1]{Author Two (PI to fill)}
+\cortext[cor1]{Corresponding author.}
+\affiliation[aff1]{organization={Affiliation (PI to fill)},
+            city={City},
+            country={Country}}
+
+\begin{abstract}
+A YouTube video is clickbait when its title or thumbnail promises something the video does not deliver. Judging this requires the video's content, yet existing Bengali clickbait resources label headlines or thumbnail--title pairs without it. We release \dataset{}, 5,000 Bengali YouTube videos from 344 channels, each with its thumbnail, title, full Bengali auto-caption transcript and metadata, and each labeled clickbait or not by three independent labelers (15,000 labels). Agreement is moderate (Krippendorff's $\alpha = 0.46$); we release every label together with a Dawid--Skene posterior so that users can work with soft labels. We also freeze a two-check rubric that compares the thumbnail with the content and the title with the content through eight deception features and two context features. On this rubric we benchmark six typed decision models, six generative multimodal LLMs and supervised thumbnail baselines, with channel-grouped folds and a fixed test fold. For all six decision models, a logistic regression on the rubric feature probabilities (the rubric classifier) scores higher than asking the model directly: macro-F1 rises by 0.03--0.17 under 5-fold cross-validation, with 95\% channel-bootstrap intervals that exclude zero. The best rubric classifier (Gemini Decision 2) reaches macro-F1 0.788 against the majority label and is well calibrated (ECE 0.023). Its weights are interpretable: misleading thumbnail text, unmet thumbnail promises and overhyped titles carry the most weight. \pending{One sentence on generative LLMs on fold 5: best model, macro-F1, comparison with decision models.} \pending{One sentence on thumbnail-only and fusion baselines.}
+\end{abstract}
+
+%% Elsevier highlights: 3--5 bullets, each at most 85 characters including spaces.
+\begin{highlights}
+\item 5,000 Bengali YouTube videos with thumbnails, titles, transcripts and 15,000 labels
+\item Labels judge whether the video delivers what its title and thumbnail promise
+\item A frozen two-check rubric turns model answers into interpretable features
+\item Rubric classifiers beat direct questions for all six decision models tested
+\item All labels, a Dawid--Skene posterior and channel-grouped folds are released
+\end{highlights}
+
+\begin{keyword}
+Clickbait detection \sep Bengali \sep Multimodal dataset \sep YouTube \sep Annotation disagreement \sep Dawid--Skene \sep Decision models \sep Multimodal large language models \sep Rubric-based evaluation
+\end{keyword}
+
+\end{frontmatter}
+
+%% \linenumbers   % uncomment for review copies
+
+%% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Clickbait on video platforms is a mismatch between packaging and product. A viewer sees a thumbnail and a title, clicks, and finds that the video does not contain what was promised. In the labeler guidelines of this project, one example (not part of the released data) is a video titled, in translation, ``Did I reveal Zara Gaming's face?'' with heart-eye emoji. The video is a travel vlog from Paris. The face reveal never happens, and viewers are told it will come if the video reaches 100,000 likes. Nothing in the title or the thumbnail is false in isolation; the deception becomes visible only when the promise is checked against what the video contains.
+
+Most clickbait datasets cannot express this check. Early English work labeled headlines alone \citep{chen2015misleading,chakraborty2016stop,potthast2018challenge}. Video datasets add thumbnails and metadata \citep{shang2019reliable,varshney2021unified,islam2026ytclickbait}, and some recent work gives models subtitles \citep{naveed2025thumbnailtruth}. For Bengali, the available resources label news headlines \citep{mahtab2023banglabait}, assign labels to YouTube metadata by an automated process \citep{imran2024baitbuster}, or label thumbnail--title pairs that annotators judged without the video \citep{islam2026banclickthumb}. A label assigned from the packaging alone measures whether a title \emph{looks} like clickbait, which is a different property from whether it \emph{is} clickbait.
+
+This paper makes the content part of the label and of the benchmark. We collected 5,000 Bengali YouTube videos whose Bengali auto-captions contain at least 20 words, and three labelers judged each video with the title, the thumbnail, a content summary and the full transcript available. The definition given to labelers and models is the same: a video is clickbait when its title or thumbnail is built to get a click by hiding, exaggerating or misrepresenting what the video contains. A dramatic title that is accurate is not clickbait, and a misleading thumbnail is enough on its own.
+
+Two difficulties shape the benchmark. First, the labels are moderately consistent: Krippendorff's $\alpha$ is 0.46 over 15,000 labels. Labelers differ mainly in where they draw the line (\cref{sec:agreement}), which suggests that the 2--1 videos are borderline rather than mislabeled, and we release the individual labels and a Dawid--Skene posterior \citep{dawid1979maximum} instead of hiding the disagreement. Second, the models that can read a Bengali thumbnail and a Bengali transcript of several thousand words are recent, and they come in two kinds: typed \emph{decision models}, which return a probability for a typed question without generating text \citep{deusser2026jev,suppa2026xdecidebench}, and generative multimodal LLMs. Neither has been tested on Bengali video clickbait.
+
+We address the second difficulty with a rubric. The labelers' guidelines contain eight checks, grouped into two comparisons: the thumbnail against the content, and the title against the content. We froze these checks as ten yes/no questions (eight deception features and two context features) before running any model, and asked every model all ten in one request, separate from the request that asks directly whether the video is clickbait. A small logistic regression on the ten answer probabilities, the \emph{rubric classifier}, then predicts the human label. The idea is close to concept bottleneck models \citep{koh2020concept}, with the concepts taken from the annotation guidelines and scored by a foundation model rather than learned.
+
+Our contributions are:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+  \item \textbf{Resource.} \dataset{}: 5,000 Bengali YouTube videos from 344 channels with thumbnails, titles, full auto-caption transcripts and metadata; 15,000 labels from 25 labelers with timing and behaviour logs; a Dawid--Skene posterior per video; and five channel-grouped folds with a fixed test fold (\cref{sec:dataset}).
+  \item \textbf{Method.} A frozen two-check rubric (version \rubricversion{}, with a published SHA-256) and the rubric classifier built on it, which turns model answers into interpretable features (\cref{sec:rubric,sec:protocol}).
+  \item \textbf{Findings.} For all six decision models, the rubric classifier beats asking the model directly, by 0.03--0.17 macro-F1 (5-fold cross-validation, 95\% channel-bootstrap intervals excluding zero), and is close to calibrated. Across models, the same three features carry the most weight: misleading thumbnail text, unmet thumbnail promises and overhyped titles (\cref{sec:results,sec:analysis}). \pending{Add the generative-LLM and supervised-baseline findings once fold-5 results are in.}
+\end{enumerate}
+
+%% ===========================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Clickbait detection}
+Clickbait research began with headlines. \citet{chen2015misleading} framed clickbait as a form of misleading content, \citet{chakraborty2016stop} built an English headline detector and browser extension, and the Clickbait Challenge \citep{potthast2018challenge} moved from binary labels to a crowd-rated clickbait strength. Later work asks what the bait withholds and generates the missing ``spoiler'' from the linked article \citep{hagen2022spoiling}; clickbait also appears in broader taxonomies of false and harmful content \citep{zannettou2019web,jo2026harmful}. On video platforms, detectors draw on metadata, comments and engagement \citep{shang2019reliable,varshney2021unified,gothankar2022youtube}. YTClickbait21K \citep{islam2026ytclickbait} labels 21,238 videos from 40 channels with three annotators per video, majority vote and $\kappa = 0.65$, using titles, descriptions, statistics and thumbnails. ThumbnailTruth \citep{naveed2025thumbnailtruth} is the closest in spirit to our setting: it flags misleading thumbnails in 2,843 videos from eight countries and gives LLMs the thumbnail, subtitle transcripts and a description of the video. It targets thumbnails only and does not include Bengali.
+
+\paragraph{Bengali clickbait resources}
+BanglaBait \citep{mahtab2023banglabait} labels 15,056 news articles, each by three linguists. BaitBuster-Bangla \citep{imran2024baitbuster} collects 253,070 videos from 58 channels with metadata and labels produced by an automated pipeline. BanClickThumb \citep{islam2026banclickthumb} labels 7,147 thumbnail--title pairs from five domains with ten annotators and reports Cohen's $\kappa$ of 0.83--0.93; its best model fuses ViT and XLM-RoBERTa features. Concurrent work by \citet{taaseen2026temporal} models Bengali YouTube clickbait from video frames and from an LLM summary of the transcript. \Cref{tab:datasets} compares these resources with ours. The main difference is what the labelers saw: none of the earlier Bengali video datasets gives annotators the spoken content, so none can label the gap between promise and delivery directly.
+
+\paragraph{Annotation disagreement and label aggregation}
+Agreement coefficients such as Cohen's $\kappa$ \citep{cohen1960kappa} and Krippendorff's $\alpha$ \citep{hayes2007krippendorff} are standard in computational linguistics \citep{artstein2008intercoder}. Several authors argue that disagreement on subjective tasks is signal, not only noise \citep{aroyo2015truth,pavlick2019inherent,plank2022variation}, and that models can be trained and evaluated against label distributions \citep{uma2021disagreement}. When labelers differ in reliability, latent-class models estimate each labeler's error rates jointly with the true labels; the Dawid--Skene model \citep{dawid1979maximum}, fitted by expectation--maximisation \citep{dempster1977em}, is the classic example. We use its two-coin form and release its posterior next to the raw votes.
+
+\paragraph{LLMs as annotators and judges, rubrics and concept bottlenecks}
+LLMs have been used as text annotators \citep{gilardi2023chatgpt}, as multimodal annotators of harmful YouTube videos \citep{jo2026harmful} and as judges of generated text \citep{zheng2023judge}. LLM-Rubric \citep{hashemi2024llmrubric} asks an LLM a set of rubric questions and calibrates the answer distributions to human judgments with a small trained network, which is the closest design to our rubric classifier; we apply the idea to classification rather than text evaluation, and to typed decision models as well as generative ones. Concept bottleneck models \citep{koh2020concept} predict a label through human-interpretable concepts; later variants obtain the concepts post hoc \citep{yuksekgonul2023posthoc} or from a language model \citep{oikarinen2023labelfree}. For clickbait headlines, \citet{nofar2025interpretable} attribute detections to a catalogue of persuasion tactics.
+
+\paragraph{Decision models and Bengali multimodal evaluation}
+Typed decision models return a probability for each answer to a typed question in a single forward pass. \citet{deusser2026jev} benchmark one such model (Jev) on 37 datasets and find it calibrated but weaker on low-resource languages and rubric judgments. \citet{suppa2026xdecidebench} show that results in English are a poor guide to other languages, and Bengali-specific studies report accuracy losses under romanisation \citep{polas2026decision} and a literal-reading bias on idioms \citep{sakhawat2026literal}. These studies use text inputs. On the vision side, Bengali scene text remains hard for vision--language models \citep{shiper2026banglawild}, and cultural benchmarks find Bengali among the weaker languages \citep{shafique2025vimul,sayeedi2026banglaverse}. We found no prior evaluation of decision models on Bengali images, video or clickbait.
+
+\begin{table}[t]
+\centering
+\caption{Clickbait datasets close to ours. ``Annotators saw'' is the information available when each label was assigned. Numbers are as reported by each paper. The agreement figures are not directly comparable: they differ in coefficient, item pool and annotation procedure (see text).}
+\label{tab:datasets}
+\small
+\begin{tabular}{@{}p{2.6cm}p{1.4cm}p{1.6cm}p{3.1cm}p{2.2cm}@{}}
+\toprule
+Dataset & Language & Items & Annotators saw & Agreement \\
+\midrule
+BanglaBait \citep{mahtab2023banglabait} & Bengali & 15,056 news articles & title, body (3 linguists per item) & \pitodo{check paper} \\
+BaitBuster-Bangla \citep{imran2024baitbuster} & Bengali & 253,070 videos & automated labeling & -- \\
+BanClickThumb \citep{islam2026banclickthumb} & Bengali & 7,147 videos & thumbnail, title & Cohen's $\kappa$ 0.83--0.93 \\
+YTClickbait21K \citep{islam2026ytclickbait} & multilingual & 21,238 videos & title, description, statistics, thumbnail & $\kappa = 0.65$ \\
+ThumbnailTruth \citep{naveed2025thumbnailtruth} & 8 countries & 2,843 videos & \pitodo{check paper} & \pitodo{check paper} \\
+\dataset{} (ours) & Bengali & 5,000 videos & thumbnail, title, summary, full transcript, link to the video & Krippendorff's $\alpha = 0.46$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparing agreement with BanClickThumb}
+BanClickThumb's $\kappa$ of 0.83--0.93 is much higher than our $\alpha$ of 0.46, and the two numbers should not be compared directly. The BanClickThumb paper does not state whether $\kappa$ was computed before or after the structured discussion its annotators held, its annotators judged the thumbnail and title without the video, and it does not report the size of the pool from which the 7,147 pairs were drawn. Our labels were collected independently, with no discussion and no adjudication, from labelers who had the content in front of them, on a sample that deliberately includes borderline videos (\cref{sec:sampling}). Each of these differences would lower measured agreement. \pitodo{Re-check these three statements against the BanClickThumb PDF before submission.}
+
+%% ===========================================================================
+\section{Dataset construction}
+\label{sec:dataset}
+
+\subsection{Channels and videos}
+\label{sec:collection}
+The dataset is defined by language, not country: it includes Bengali-language channels from Bangladesh and from India. Channels were found by keyword search with the YouTube Data API v3 across 15 content categories, complemented by six seed channels chosen by the PI. A channel was accepted if most of its titles were in Bengali script. Channels with mostly Latin-script titles were accepted only if an automatic check of the first 60 seconds of their two most recent uploads identified Bengali speech in both, and channels whose titles were mainly in another script were dropped. Children's channels and music-only channels were excluded, because the promise--delivery test needs spoken content. Video lists and metadata come from the official API (uploads playlists and \texttt{videos.list}); captions were downloaded separately. \pitodo{Final channel count after the rebalancing stage was 344; confirm whether the paper should report the 105-channel initial frame and the later clickbait-prone additions separately.}
+
+\paragraph{Transcripts: captions only}
+A video enters the dataset only if (i) YouTube Bengali auto-captions exist, (ii) they contain at least 20 words after bracketed sound tags such as \textit{[music]} are removed, and (iii) at least half of their letters are in Bengali script. We chose a single transcript source over a mixture of captions and model transcriptions, so that every transcript has the same error profile and every labeler had real spoken content to compare against the packaging. The cost is coverage. Among the 7,074 long-form videos first sampled, 5,742 (81\%) met the rule; retention ranged from 58\% (food) to 96\% (health), and five channels lost all their videos because captions were disabled channel-wide. Videos with little speech, such as music-heavy content, are therefore under-represented. The released transcripts have a median of 8,706 characters (1,502 words); 33 exceed 100,000 characters. Auto-captions have no punctuation and contain recognition errors.
+
+\subsection{Sampling for a balanced label distribution}
+\label{sec:sampling}
+Clickbait is rare in a sample drawn evenly from Bengali channels: the pre-screen described below flagged 7.1\% of the 7,721 videos in our initial sample (105 channels across 15 categories), and a benchmark built from it would be dominated by easy negatives. We therefore sampled the final 5,000 videos to be balanced according to a pre-screen: Gemini 2.5 Flash read each candidate's title and thumbnail (no transcript, no channel name) and gave a clickbait probability. The final set contains 2,500 videos the pre-screen called clickbait (all with probability at least 0.85) and 2,500 it did not, with at most 125 videos per channel in each half, drawn from the original channels and from additional channels found by searching for clickbait-prone genres (religious sermons and remedies, gossip, political talk shows, sports rumours and others). The pre-screen was used only for sampling: labelers never saw it, and it is not a label. Humans and the pre-screen often disagree (\cref{tab:stats}): of the 2,500 videos the pre-screen flagged, 1,836 (73.4\%) received a clickbait majority; of the 2,500 it did not flag, 816 (32.6\%) did.
+
+Two consequences follow. The human clickbait rate in \dataset{} (53.0\%) is a property of the sample, not an estimate of the rate on YouTube. And because a Gemini model chose which videos are in the dataset, and a Gemini model wrote the summaries labelers saw (\cref{sec:labeling}), Gemini-family models may be advantaged on this data; we flag this wherever Gemini models are compared with others.
+
+\subsection{Labeling protocol}
+\label{sec:labeling}
+\paragraph{Definition and guidelines}
+Labelers received a written rubric in Bengali and English (version 1.0) with the definition quoted in \cref{sec:intro}, four kinds of clickbait for the title (false or misleading claim; key point withheld and a trivial or missing payoff; exaggeration beyond the content; bait-and-switch), three checks for the thumbnail (is what it shows in the video, is its promise delivered, is it real), a list of features that are not clickbait on their own (urgency words, capitals, emoji, arrows, shocked faces, light hype), guidance on satire and on Shorts, eight worked examples from real videos, and a tie rule: when there is no clear gap between promise and delivery, the answer is not clickbait. The worked examples are not in the released data.
+
+\paragraph{Interface}
+A custom web tool showed one video at a time: the thumbnail at full size, the title, a Bengali summary of the transcript, the full transcript on request, and a link to watch the video on YouTube. The summary was written by Gemini 2.5 Flash from the transcript alone (it never saw the title, thumbnail or channel), in chronological order with rough position markers, and the model was told not to judge clickbait or truth. We added it because few labelers would read a raw, unpunctuated ASR transcript of several thousand words; the full transcript stayed one click away. Labelers gave one binary label per video, could not revise it after submitting, had no time limit, and were asked not to use AI tools or search engines. The tool logged time on item and whether the labeler opened the YouTube video (9.6\% of labels) or the full transcript (15.5\%). Channel name, view counts and comments were hidden, though they are visible on YouTube to labelers who followed the link.
+
+\paragraph{Labelers and assignment}
+Twenty-five labelers, recruited and paid by the project \pitodo{add recruitment criteria, payment and language background}, contributed between 69 and 2,100 labels each (median 500) between 12 and 25 December 2026. Each video was assigned to exactly three different labelers in one fixed random order, so that a partial run is still a random sample with complete triples; the tool prevented a person from labeling the same video twice. Batches that failed the project's quality screening were discarded and their videos relabeled by others \pitodo{state the screening criteria and how many labels were discarded}. The median time per label was 18.6 seconds. Labelers are identified in the release only by anonymous codes.
+
+\subsection{Agreement}
+\label{sec:agreement}
+\Cref{fig:labels}a shows the vote distribution. Of the 5,000 videos, 1,380 received no clickbait vote, 968 one, 1,042 two and 1,610 three; 2,990 (59.8\%) are unanimous, and the majority label is clickbait for 2,652 (53.0\%).
+
+How high agreement looks depends on how it is measured, so we report three numbers. Krippendorff's $\alpha$ (nominal) over all 15,000 labels is 0.463, and Fleiss' $\kappa$ gives the same value to three decimals. Cohen's $\kappa$ between label positions (first versus second label of each video, and so on; different positions are different people) averages 0.463 (range 0.457--0.472), with 73.2\% raw agreement. Finally, when one labeler is compared with the other two on the 10,980 (video, labeler) pairs where those two agree, the held-out labeler matches them 81.7\% of the time ($\kappa = 0.632$, macro-F1 0.816). We use this last comparison as the human reference in \cref{sec:results}, because the models are scored on exactly the same pairs.
+
+The labelers' operating points (\cref{fig:labels}b, estimated by the model in \cref{sec:ds}) suggest that much of the disagreement is a matter of threshold. Their clickbait rates range from 30\% to 70\% of the videos they labeled; median sensitivity is 0.843 (range 0.535--0.971) and median specificity 0.872 (range 0.669--0.977). The points spread along a trade-off curve rather than toward chance: some labelers are strict and some lenient, which is the pattern expected when people apply the same definition with different thresholds. We therefore treat the 2--1 videos as borderline and recommend that users report results separately on unanimous and split videos (\cref{sec:analysis}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/labels.pdf}
+\caption{(a) Number of clickbait votes per video (three labels each). (b) Each labeler's sensitivity against false clickbait rate (one minus specificity), as estimated by the two-coin Dawid--Skene model; marker area is proportional to the number of labels. Labelers differ mainly in threshold, not in skill relative to chance.}
+\label{fig:labels}
+\end{figure}
+
+\subsection{Dawid--Skene aggregation}
+\label{sec:ds}
+Majority vote treats all labelers as equally reliable. The Dawid--Skene model \citep{dawid1979maximum} instead estimates each labeler's error rates and weights their votes accordingly. We use its two-class (``two-coin'') form.
+
+\paragraph{Model}
+Let video $i \in \{1,\dots,\nitems\}$ have an unobserved true class $z_i \in \{0,1\}$ (1 = clickbait), drawn independently with prevalence $\prev = P(z_i = 1)$. Labeler $j \in \{1,\dots,\nlab\}$ has a sensitivity $\sens_j = P(y_{ij} = 1 \mid z_i = 1)$ and a specificity $\spec_j = P(y_{ij} = 0 \mid z_i = 0)$, where $y_{ij}$ is the label $j$ gave to $i$. Given the class, labels are independent across labelers. Writing $\mathcal{J}_i$ for the three labelers of video $i$, the likelihood of the observed labels is
+\begin{equation}
+P(\mathbf{y} \mid \prev, \sens, \spec) = \prod_{i=1}^{\nitems} \Big[ \prev \prod_{j \in \mathcal{J}_i} \sens_j^{\,y_{ij}} (1-\sens_j)^{1-y_{ij}} \;+\; (1-\prev) \prod_{j \in \mathcal{J}_i} (1-\spec_j)^{\,y_{ij}}\, \spec_j^{\,1-y_{ij}} \Big].
+\label{eq:ds-lik}
+\end{equation}
+A strict labeler has high specificity and lower sensitivity; a lenient one the reverse. With $\prev = 1/2$ and all labelers sharing the same $\sens = \spec > 0.5$, the posterior decision reduces to majority vote.
+
+\paragraph{Estimation by EM}
+We maximise \cref{eq:ds-lik} with expectation--maximisation \citep{dempster1977em}. The E-step computes each video's posterior probability of being clickbait under the current parameters:
+\begin{equation}
+\post_i = P(z_i = 1 \mid \mathbf{y}_i) = \frac{a_i}{a_i + b_i},\quad
+a_i = \prev \prod_{j \in \mathcal{J}_i} \sens_j^{\,y_{ij}} (1-\sens_j)^{1-y_{ij}},\quad
+b_i = (1-\prev) \prod_{j \in \mathcal{J}_i} (1-\spec_j)^{\,y_{ij}}\, \spec_j^{\,1-y_{ij}}.
+\label{eq:ds-e}
+\end{equation}
+The M-step re-estimates the parameters from these soft class memberships, where $\mathcal{I}_j$ is the set of videos labeled by $j$:
+\begin{equation}
+\sens_j = \frac{\sum_{i \in \mathcal{I}_j} \post_i\, y_{ij} + 2}{\sum_{i \in \mathcal{I}_j} \post_i + 4},\qquad
+\spec_j = \frac{\sum_{i \in \mathcal{I}_j} (1-\post_i)(1-y_{ij}) + 2}{\sum_{i \in \mathcal{I}_j} (1-\post_i) + 4},\qquad
+\prev = \frac{1}{\nitems}\sum_{i} \post_i .
+\label{eq:ds-m}
+\end{equation}
+The constants add two pseudo-labels of each kind per labeler (a MAP estimate under a Beta(3,3) prior), which keeps the estimates of labelers with few labels away from 0 and 1. We initialise $\post_i$ at the fraction of clickbait votes and iterate until no $\post_i$ changes by more than $10^{-7}$ (at most 200 iterations). The model was fitted on all labels collected in the main labeling run. \pitodo{The fit also used labels on a small number of videos outside the released 5,000; decide whether to refit on the released labels only so that this sentence can say ``fitted on the 15,000 released labels''.}
+
+\paragraph{What is released}
+For every video, \texttt{dawid\_skene\_p\_clickbait} is the posterior $\post_i$ of \cref{eq:ds-e} at convergence, and \texttt{dawid\_skene\_label} is $\1[\post_i \ge 0.5]$. The per-labeler $\sens_j$ and $\spec_j$ are released with the anonymous codes. The Dawid--Skene label differs from the majority vote on 65 videos (1.3\%): 37 videos with one clickbait vote become clickbait, typically because the single clickbait vote came from a labeler with high specificity and the two negatives from labelers with low sensitivity, and 28 videos with two votes become not clickbait for the mirror-image reason. For 1,326 videos $\post_i$ lies between 0.1 and 0.9. All results in this paper use the majority label as the reference; the posterior and the vote share $n_{\text{clickbait}}/3$ are offered as soft labels.
+
+\subsection{Released data and statistics}
+\label{sec:stats}
+\Cref{tab:stats} summarises the dataset. Each record holds the video ID and URL, title, channel, category, format (long-form or Short), publication date, duration, view, like and comment counts and subscriber count (as of collection, November--December 2026), description, tags, the thumbnail image, the transcript, the summary shown to labelers, the three labels with anonymous labeler codes and seconds spent, the majority label, the vote count, the Dawid--Skene posterior and label, and the pre-screen output (marked as not a label). A separate table holds one row per label with the behaviour logs.
+
+\begin{table}[t]
+\centering
+\caption{\dataset{} at a glance. Clickbait rate is the share of videos whose majority label is clickbait.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lr@{\hspace{2.2em}}lrr@{}}
+\toprule
+\multicolumn{2}{@{}l}{Overall} & Category & Videos & Clickbait rate \\
+\midrule
+Videos & 5,000 & religion & 1,504 & 0.56 \\
+Channels & 344 & politics / talk show & 1,397 & 0.65 \\
+Long-form / Shorts & 4,693 / 307 & entertainment & 712 & 0.65 \\
+Labels (3 per video) & 15,000 & health & 352 & 0.61 \\
+Labelers & 25 & news & 217 & 0.33 \\
+Majority clickbait & 2,652 (53.0\%) & lifestyle / vlog & 186 & 0.22 \\
+Unanimous & 2,990 (59.8\%) & sports & 167 & 0.28 \\
+Votes 0/1/2/3 & 1,380/968/1,042/1,610 & gaming & 93 & 0.28 \\
+Krippendorff's $\alpha$ & 0.463 & education & 79 & 0.08 \\
+Changed by Dawid--Skene & 65 (1.3\%) & tech & 73 & 0.14 \\
+Median seconds per label & 18.6 & business / finance & 73 & 0.15 \\
+Median transcript (characters) & 8,706 & drama / film & 53 & 0.06 \\
+Clickbait rate, long-form & 0.554 & comedy & 36 & 0.11 \\
+Clickbait rate, Shorts & 0.163 & travel & 31 & 0.00 \\
+Pre-screen flagged $\to$ clickbait & 1,836 / 2,500 & food & 27 & 0.04 \\
+Pre-screen not flagged $\to$ clickbait & 816 / 2,500 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Folds}
+\label{sec:folds}
+All videos of a channel share a fold, so that no model is evaluated on a channel it was trained on; random splits would let a model learn a channel's style and overstate generalisation \citep{gorman2019splits,sogaard2021random}. We assigned the 344 channels to five folds by a seeded local search that balances fold sizes, clickbait counts and category mix. The folds contain 1,007, 996, 998, 1,002 and 997 videos (81, 72, 65, 67 and 59 channels) with clickbait rates between 0.527 and 0.532. Fold 5, the fold whose clickbait rate is closest to the overall rate, is the official test set: 997 videos from 59 channels, 53.2\% clickbait, 6.9\% Shorts. The fold assignment is released with the data.
+
+%% ===========================================================================
+\section{The benchmark rubric}
+\label{sec:rubric}
+
+Every model receives the same rubric (version \rubricversion{}, frozen before any benchmark experiment; SHA-256 \texttt{260bbbd6e1fa295a9650b247e590aa79929b315428be18b7492b32de2bd7baf5}). It regroups the labelers' rubric into two checks and adds no new criteria: each question maps to a rule the labelers were given (\cref{fig:rubric}).
+
+\textbf{Check 1, thumbnail versus content}, has four features: \feat{thumbnail_content_absent} (are the people, objects or events shown missing from the video, or only a minor part of it?), \feat{thumbnail_promise_unmet} (does the video fail to deliver the outcome the thumbnail promises?), \feat{thumbnail_image_fake} (is the image fake or out of context?) and \feat{thumbnail_text_misleading} (does text written on the thumbnail state or imply something the video contradicts, never supports or exaggerates? no text means no).
+
+\textbf{Check 2, title versus content}, has four features that correspond to the four kinds of clickbait: \feat{title_false_claim}, \feat{title_withheld_payoff} (a question that the video answers does not count), \feat{title_overhyped} (alarm or superlatives the video does not justify, stated as fact) and \feat{title_bait_and_switch} (the promised topic appears only in passing, at the very end, or is replaced).
+
+Two \textbf{context features} record things the guidelines tell labelers to ignore on their own: \feat{sensational_style} (urgency words, capitals, emoji, arrows, shocked faces, light hype, regardless of whether the content matches) and \feat{satire_or_comedy} (the video is clearly comedy or satire). They let us test whether a model, or the human labels, respond to style rather than deception.
+
+Every question is phrased so that \emph{yes} is a clickbait signal (or, for the context features, the presence of the feature). The overall rule given to models is the one given to labelers: clickbait if any feature in Check 1 or Check 2 clearly applies, judged by whether a typical viewer who clicked would feel fooled.
+
+\paragraph{Inputs}
+All models receive the Bengali title, the thumbnail as downloaded (up to 1280$\times$720 pixels) and the full transcript, labeled as auto-captions without punctuation that may contain recognition errors. Transcripts longer than 100,000 characters (33 videos) are sent as the first 70,000 and the last 30,000 characters joined by an omission marker, so that the ending, which \feat{title_bait_and_switch} needs, is always kept. Models do not see the channel name, the summary shown to labelers, the description or engagement counts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/rubric.pdf}
+\caption{The frozen two-check rubric (version \rubricversion{}). Each feature is one yes/no question; the eight deception features compare the thumbnail or the title with the transcript, and the two context features record style and satire, which are not clickbait on their own.}
+\label{fig:rubric}
+\end{figure}
+
+%% ===========================================================================
+\section{Models and evaluation protocol}
+\label{sec:protocol}
+
+\subsection{Models}
+\paragraph{Decision models}
+We evaluate six hosted decision models through one interface (OpenRouter's decisions endpoint \citeneeded{OpenRouter decisions API documentation URL; PI to supply or approve a stable URL}): Typesafe Jev 1.16, Google Gemini Decision 2, OpenAI GPT-6 Luna Decisions, Microsoft Decision 1.1, Liquid d1.3 and Perplexity decider 1.2. Each request carries a \emph{state} (title, thumbnail, transcript) and typed yes/no questions; the model returns the probability of \emph{yes} for each. In a feasibility check before the benchmark, all six accepted the three inputs, and probing with yes/no questions about Bengali thumbnail text suggested that Gemini Decision 2 read the text correctly while the others caught the largest word but missed a second phrase. None of the six can transcribe text.
+
+\paragraph{Generative multimodal LLMs}
+We evaluate Claude Haiku 5.5, GPT-6 Luna, Gemini 3.1 Pro, Gemini 3.1 Flash-Lite, Qwen3-VL 235B \citep{bai2025qwen3vl} and Gemma 4 31B \citep{gemma2026gemma4} through OpenRouter's chat completions endpoint, with temperature 0, reasoning effort ``low'' where supported and at most 4,000 output tokens. The prompts reuse the decision models' question wording verbatim; the model returns a JSON object with an integer probability from 0 to 100 for each question. An unparseable reply is retried once. Two larger models (Claude Sonnet 5.6 and GPT-6.2 Sol) were dropped before the main run because of cost: Bengali text tokenises to roughly 3.5 times more tokens on Claude than on Gemini, and their estimated cost on fold 5 alone was US\$71 and US\$41. Their partial runs are not analysed.
+
+\paragraph{Supervised baselines}
+\emph{Thumbnail only:} a frozen image backbone (EfficientNet-B0 \citep{tan2019efficientnet}, ResNet-50 \citep{he2016resnet}, ConvNeXt-Tiny \citep{liu2022convnext}, CLIP ViT-B/16 \citep{radford2021clip} or SigLIP ViT-B/16 \citep{zhai2023siglip}) embeds the whole thumbnail, resized without cropping so that text near the edges is kept, and a standardised L2 logistic regression is trained on the embeddings. \emph{Text and image:} \pending{fusion models in progress; describe the final design, e.g.\ a frozen image embedding concatenated with a BanglaBERT \citep{bhattacharjee2022banglabert} or XLM-R \citep{conneau2020xlmr} embedding of the title and transcript, followed by a classifier (late fusion), and any fine-tuned variant \citep{kiela2019mmbt}; late fusion of frozen image and text encoders is the standard baseline in multimodal classification benchmarks such as \citet{kiela2020hateful}.}
+
+\subsection{Tasks and the rubric classifier}
+\label{sec:methods}
+Each model answers two tasks, sent as separate requests so that neither influences the other: the \textbf{direct} task asks whether the video is clickbait, with the definition and both checks summarised in the instructions; the \textbf{rubric} task asks the ten rubric questions. From these we derive five predictors per model:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Direct}: clickbait if the direct probability is at least 0.5 (no training).
+  \item \emph{Direct, tuned cutoff}: the same probability with the cutoff chosen to maximise macro-F1 on the training folds (grid 0.05 to 0.95 in steps of 0.01).
+  \item \emph{Rubric, any feature}: the rubric's own rule, clickbait if any of the eight deception features has probability at least 0.5 (no training).
+  \item \emph{Rubric classifier}: a logistic regression on the ten feature probabilities, $P(\text{clickbait} \mid \mathbf{x}) = \sigma(w_0 + \mathbf{w}^\top \mathbf{x})$, trained with an L2 penalty whose strength is chosen from 11 values between $10^{-3}$ and $10^{2}$ by channel-grouped inner cross-validation on log-loss.
+  \item \emph{Rubric classifier without style}: the same without \feat{sensational_style}.
+\end{itemize}
+The rubric classifier has eleven parameters. Its standardised coefficients (coefficient times the feature's standard deviation) are comparable across features and models.
+
+\subsection{Evaluation protocol}
+\paragraph{Decision models: 5-fold cross-validation over all videos}
+Decision models are cheap enough to run on all 5,000 videos (\cref{sec:cost}). Every trained predictor is fitted on four folds and predicts the fifth, so each video is predicted exactly once by a model that never saw its channel.
+
+\paragraph{All models: the fold-5 comparison}
+Generative models are run on fold 5 only. For a comparison under identical conditions, every model, decision and generative, is then trained on the same 250-video sample from folds 1--4 (stratified by label, seed 2026; 53.2\% clickbait) and tested on fold 5. The decision-model learning curve (\cref{sec:analysis}) justifies the small training set: 250 training videos come within 0.01 macro-F1 of training on about 4,000.
+
+\paragraph{Failures}
+A refusal, content-filter block or unparseable answer counts as a wrong prediction in the fold-5 comparison, because failures are not random (five of the six videos blocked by Gemini Decision 2's content filter are religious) and a deployed filter has to answer every video. Coverage and answered-only scores are reported alongside. \pitodo{The 5-fold decision-model results in \cref{tab:decision} are currently computed on answered videos only (see the $n$ column); decide whether to apply the failure policy there too, as DECISIONS.md recommends.}
+
+\paragraph{Transcript length fallback}
+The 100,000-character cap was set in characters, but Bengali takes about three bytes per character in UTF-8, and two decision models rejected 37 requests as over their input limit (the 33 capped videos and four just below the cap): Liquid d1.3, whose limit is 65,536 tokens or 250,000 bytes of text, and Microsoft Decision 1.1, whose limit is 64,000 tokens for the state and questions together. For exactly these 37 videos and these two models, the request was retried once with the transcript cut to its first 35,000 and last 15,000 characters; the result files flag them. All other models and videos use the frozen input. We did not test the cap against each model's limit before freezing the rubric, and we report the deviation here rather than re-freezing.
+
+\paragraph{Metrics}
+The reference is the majority label. The headline metric is macro-F1, which weights both classes equally; we also report ROC AUC, accuracy, the expected calibration error (ECE, ten equal-width bins; \citealp{guo2017calibration}), Spearman's correlation between the predicted probability and the vote share $n_{\text{clickbait}}/3$, and accuracy separately on unanimous and 2--1 videos. For the human comparison, every predictor is also scored on the 10,980 leave-one-labeler-out pairs of \cref{sec:agreement}.
+
+\paragraph{Uncertainty}
+Videos from one channel are not independent, so confidence intervals come from a bootstrap over channels \citep{field2007bootstrap}: channels are resampled with replacement, all their videos come along, and we take the 2.5th and 97.5th percentiles of 1,000 replicates (300 for coefficients). Differences between two predictors are bootstrapped as paired differences on the same replicates.
+
+%% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Decision models}
+\label{sec:res-decision}
+\Cref{tab:decision} and \cref{fig:direct-vs-rubric} give the 5-fold cross-validated results.
+
+\begin{table}[t]
+\centering
+\caption{Decision models, 5-fold channel-grouped cross-validation over all videos, majority-label reference. Macro-F1 with 95\% channel-bootstrap intervals; AUC and ECE are computed on the probability each predictor outputs (``any feature'' has no calibrated probability). $\Delta$ is the paired difference in macro-F1, rubric classifier minus direct. $n$ is the number of videos the model answered in both tasks. Best macro-F1 per row in bold.}
+\label{tab:decision}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrccccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Direct} & Direct, tuned & Any feature & \multicolumn{2}{c}{Rubric classifier} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){7-8}
+Model & $n$ & macro-F1 & AUC / ECE & macro-F1 & macro-F1 & macro-F1 & AUC / ECE & $\Delta$ vs.\ direct \\
+\midrule
+Gemini Decision 2 & 4,991 & 0.747 {\tiny[0.711, 0.778]} & 0.845 / 0.076 & 0.755 & 0.617 & \textbf{0.788} {\tiny[0.751, 0.819]} & 0.873 / 0.023 & +0.042 {\tiny[0.025, 0.056]} \\
+Microsoft Decision 1.1 & 4,963$^\dagger$ & 0.742 {\tiny[0.715, 0.768]} & 0.848 / 0.122 & 0.762 & 0.655 & \textbf{0.783} {\tiny[0.754, 0.810]} & 0.868 / 0.014 & +0.041 {\tiny[0.025, 0.056]} \\
+Liquid d1.3 & 4,963$^\dagger$ & 0.612 {\tiny[0.556, 0.666]} & 0.826 / 0.222 & 0.739 & 0.700 & \textbf{0.779} {\tiny[0.747, 0.809]} & 0.867 / 0.014 & +0.168 {\tiny[0.125, 0.214]} \\
+GPT-6 Luna Decisions & 4,998 & 0.738 {\tiny[0.707, 0.764]} & 0.824 / 0.109 & 0.746 & 0.603 & \textbf{0.770} {\tiny[0.737, 0.799]} & 0.853 / 0.019 & +0.032 {\tiny[0.017, 0.051]} \\
+Jev 1.16 & 5,000 & 0.721 {\tiny[0.685, 0.751]} & 0.815 / 0.064 & 0.740 & 0.619 & \textbf{0.757} {\tiny[0.725, 0.787]} & 0.845 / 0.018 & +0.036 {\tiny[0.015, 0.060]} \\
+Perplexity decider 1.2 & 5,000 & 0.582 {\tiny[0.532, 0.631]} & 0.835 / 0.255 & 0.749 & 0.691 & \textbf{0.751} {\tiny[0.718, 0.782]} & 0.840 / 0.035 & +0.168 {\tiny[0.136, 0.193]} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\scriptsize $^\dagger$ The analysis behind these rows predates the transcript-length retry; the 37 retried videos will be added when the analysis is rerun. \pending{Rerun bench/analyze\_decisions.py and update this table.}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/direct_vs_rubric.pdf}
+\caption{Macro-F1 of four ways to use each decision model (5-fold channel-grouped cross-validation, majority-label reference, 95\% channel-bootstrap intervals). Models are sorted by rubric-classifier macro-F1.}
+\label{fig:direct-vs-rubric}
+\end{figure}
+
+\paragraph{The rubric classifier beats asking directly}
+For every decision model, the rubric classifier has the highest macro-F1 of the four predictors in \cref{fig:direct-vs-rubric} (the variant without \feat{sensational_style} is within 0.003; see \cref{sec:weights}). Its gain over the direct question ranges from 0.032 (GPT-6 Luna Decisions) to 0.168 (Liquid d1.3 and Perplexity decider 1.2), and all six paired intervals exclude zero. Part of the direct question's deficit is a badly placed cutoff: at 0.5, Liquid d1.3 and Perplexity decider 1.2 call only 21.5\% and 18.1\% of videos clickbait, against 53.0\% in the labels, while Gemini Decision 2 calls 61.2\%. Tuning the cutoff on the training folds closes most of that gap, but the rubric classifier still leads for all six models. For four of them the lead is 0.021 to 0.040 with intervals excluding zero; for Jev 1.16 it is 0.017 with an interval reaching zero ([$-$0.000, 0.034]), and for Perplexity decider 1.2 it is 0.002 with an interval spanning zero ([$-$0.012, 0.018]). The rubric classifier also ranks videos better: its AUC is higher than the direct probability's for all six models (0.840--0.873 versus 0.815--0.848).
+
+\paragraph{The rubric's own rule does not}
+Applying the rubric literally, clickbait if any deception feature has probability at least 0.5, is the weakest predictor for four of the six models (macro-F1 0.603--0.700). Each model says yes to at least one of eight questions too often: the rule labels 55.9\% (Perplexity decider 1.2) to 85.2\% (GPT-6 Luna Decisions) of videos clickbait, and its recall on not-clickbait videos falls to 0.297--0.644. The features are informative, as the classifier shows, but their 0.5 points are not where human labelers draw the line.
+
+\paragraph{Calibration}
+Direct probabilities are miscalibrated in a consistent direction for five of the six models (\cref{fig:calibration}a): the observed clickbait rate is above the predicted probability over most of the range, so the models under-call clickbait, most strongly Liquid d1.3 and Perplexity decider 1.2 (ECE 0.222 and 0.255). Gemini Decision 2 deviates the other way above a predicted probability of about 0.4. The rubric classifier is close to the diagonal for all six (ECE 0.014--0.035; \cref{fig:calibration}b). This is expected from a logistic regression fitted on log-loss, and it means its probabilities can be thresholded for a chosen precision without further calibration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/calibration.pdf}
+\caption{Reliability diagrams for (a) the direct probability and (b) the out-of-fold rubric classifier, per decision model (ten equal-width bins; bins with fewer than 20 videos omitted). The dashed line is perfect calibration.}
+\label{fig:calibration}
+\end{figure}
+
+\paragraph{Against the human reference}
+On the 10,980 leave-one-labeler-out pairs, one human labeler reaches macro-F1 0.816 against the agreeing other two. The rubric classifiers score 0.804 (Perplexity decider 1.2) to 0.845 (Gemini Decision 2) on the same pairs, and five of the six are above the single-labeler figure; the direct questions score 0.630--0.801, all below it. This comparison favours the models in one respect: a rubric classifier is trained to predict the majority, while the held-out human is one person with their own threshold. It shows that the best rubric classifiers agree with a two-labeler consensus about as often as a third labeler does; it does not show that they judge clickbait better than people.
+
+\paragraph{Fold 5}
+On the official test fold, with predictors trained on folds 1--4, the rubric classifier's macro-F1 ranges from 0.732 (Perplexity decider 1.2) to 0.811 (Gemini Decision 2), and the direct question's from 0.524 to 0.751 (996--997 videos per model). \Cref{tab:fold5} will report all models under the common 250-video protocol.
+
+\subsection{Generative multimodal LLMs}
+\label{sec:res-generative}
+\pending{Results pending (bench/analyze\_fold5.py). Report, per model: coverage, direct and rubric-classifier macro-F1 with channel-bootstrap intervals, AUC, ECE and cost per video; the paired comparisons GPT-6 Luna Decisions vs.\ GPT-6 Luna and Gemini Decision 2 vs.\ Gemini 3.1 Pro / Flash-Lite; and whether the rubric-classifier gain seen for decision models holds for generative models. Flag the Gemini-family caveat of \cref{sec:sampling}.}
+
+\begin{table}[t]
+\centering
+\caption{All models on the official test fold (fold 5, 997 videos, 59 channels) under one protocol: trained predictors use the same 250-video sample from folds 1--4; unanswered videos count as wrong. Macro-F1 with 95\% channel-bootstrap intervals. \pending{Fill from bench/results/fold5\_metrics.csv.}}
+\label{tab:fold5}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Type & Model & Coverage & Direct & Direct, tuned & Rubric classifier & AUC (RC) & US\$ / 1k videos \\
+\midrule
+\multirow{6}{*}{Decision}
+ & Jev 1.16 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Gemini Decision 2 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & GPT-6 Luna Decisions & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Microsoft Decision 1.1 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Liquid d1.3 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Perplexity decider 1.2 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\midrule
+\multirow{6}{*}{Generative}
+ & Claude Haiku 5.5 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & GPT-6 Luna & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Gemini 3.1 Pro & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Gemini 3.1 Flash-Lite & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Qwen3-VL 235B & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+ & Gemma 4 31B & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\midrule
+\multirow{2}{*}{Supervised}
+ & Best thumbnail-only probe & -- & \multicolumn{3}{c}{\tbd} & \tbd & -- \\
+ & Best text+image fusion & -- & \multicolumn{3}{c}{\tbd} & \tbd & -- \\
+\midrule
+Human & One labeler vs.\ other two (leave-one-out pairs) & -- & \multicolumn{3}{c}{\tbd} & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Supervised baselines}
+\label{sec:res-supervised}
+\pending{Thumbnail-only linear probes (bench/thumb\_baselines.py, results in bench/results/thumb\_metrics.csv): 5-fold and fold-5 macro-F1 with intervals per backbone, in \cref{tab:supervised}. Text+image fusion: pending. Key question to answer in prose: how much of the label is predictable from the packaging alone, without the transcript?}
+
+\begin{table}[t]
+\centering
+\caption{Supervised baselines, 5-fold channel-grouped cross-validation and fold 5. Macro-F1 with 95\% channel-bootstrap intervals. \pending{Fill from bench/results/thumb\_metrics.csv and the fusion results.}}
+\label{tab:supervised}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Inputs & Model & 5-fold macro-F1 & 5-fold AUC & Fold-5 macro-F1 \\
+\midrule
+\multirow{5}{*}{Thumbnail} & EfficientNet-B0 probe & \tbd & \tbd & \tbd \\
+ & ResNet-50 probe & \tbd & \tbd & \tbd \\
+ & ConvNeXt-Tiny probe & \tbd & \tbd & \tbd \\
+ & CLIP ViT-B/16 probe & \tbd & \tbd & \tbd \\
+ & SigLIP ViT-B/16 probe & \tbd & \tbd & \tbd \\
+\midrule
+\multirow{2}{*}{Title + thumbnail (+ transcript)} & \pending{fusion model 1} & \tbd & \tbd & \tbd \\
+ & \pending{fusion model 2} & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost}
+\label{sec:cost}
+Running both tasks on all 5,000 videos cost US\$21.20 for the six decision models together (60,000 requests, as logged by the API). Per 1,000 videos and both tasks, the cost ranged from US\$0.31 (Perplexity decider 1.2) to US\$1.40 (GPT-6 Luna Decisions). \pending{Generative-model cost per 1,000 videos on fold 5.}
+
+%% ===========================================================================
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{What the rubric classifier weighs}
+\label{sec:weights}
+\Cref{fig:coefficients} shows the standardised coefficients of the rubric classifier fitted on all videos, with channel-bootstrap intervals. Because each model scores the features differently, the weights describe how each model's feature probabilities relate to the human labels, not the features themselves; agreement across six independently built models is the evidence that a pattern belongs to the labels.
+
+Three deception features are positive with intervals excluding zero for all six models: \feat{title_overhyped} (0.42--0.76), \feat{thumbnail_text_misleading} (0.32--0.48) and \feat{thumbnail_promise_unmet} (0.28--0.44). Two of the three concern the thumbnail. Text written on the thumbnail, which a title-only or OCR-free system cannot use, is among the strongest signals for every model. \feat{title_withheld_payoff} is positive for all six models, with intervals excluding zero for five.
+
+Two deception features add little once the others are known. \feat{thumbnail_content_absent} and \feat{title_bait_and_switch} have intervals that include zero for every model except one (GPT-6 Luna Decisions, \feat{title_bait_and_switch}: 0.13 [0.01, 0.28]). \feat{title_false_claim} is negative for three models with intervals excluding zero (Gemini Decision 2: $-$0.38; Microsoft Decision 1.1: $-$0.24; Jev 1.16: $-$0.14). We read this as collinearity rather than as humans rewarding false claims: a model that rates a title false usually also rates it overhyped, and the regression assigns the shared signal to one of the two. The coefficients should not be read one at a time as causal effects.
+
+The context features behave as the guidelines predict for satire and against them for style. \feat{satire_or_comedy} is negative for all six models, with intervals excluding zero for five ($-$0.29 to $-$0.18). \feat{sensational_style} is positive for all six (0.22--0.62), although the guidelines say style alone is not clickbait. Removing it, however, does not lower macro-F1 for any model (paired differences between $-$0.002 and +0.003, all intervals spanning zero). Style therefore carries information that is also present in the deception features; this result cannot tell whether labelers responded to style or whether style co-occurs with deception that the models detect imperfectly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/coefficients.pdf}
+\caption{Standardised coefficients of the rubric classifier (log-odds change per standard deviation of the feature probability), fitted on all videos for each decision model, with 95\% channel-bootstrap intervals. Shaded rows are the two context features.}
+\label{fig:coefficients}
+\end{figure}
+
+\subsection{How much training data the rubric classifier needs}
+\Cref{fig:learning-curve} shows held-out macro-F1 as the training set shrinks. With 100 training videos the rubric classifier already reaches 0.724 (Jev 1.16) to 0.780 (Gemini Decision 2); with 250 it is within 0.01 of the full training set (about 4,000 videos) for all six models. Eleven parameters need few examples, which is what makes the 250-video protocol for the generative models reasonable.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/learning_curve.pdf}
+\caption{Rubric-classifier learning curve: held-out macro-F1, averaged over the five test folds and five random subsamples per size, against the number of training videos (log scale). ``All'' is the full four training folds.}
+\label{fig:learning-curve}
+\end{figure}
+
+\subsection{Unanimous and split videos}
+\begin{table}[t]
+\centering
+\caption{Accuracy of the rubric classifier on unanimous videos ($n = 2{,}990$) and on 2--1 videos ($n = 2{,}010$), and Spearman's correlation of its probability with the vote share, 5-fold cross-validation.}
+\label{tab:split}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Unanimous & 2--1 split & Spearman vs.\ votes \\
+\midrule
+Gemini Decision 2 & 0.893 & 0.634 & 0.721 \\
+Microsoft Decision 1.1 & 0.889 & 0.629 & 0.706 \\
+Liquid d1.3 & 0.881 & 0.631 & 0.712 \\
+GPT-6 Luna Decisions & 0.875 & 0.619 & 0.682 \\
+Jev 1.16 & 0.870 & 0.592 & 0.676 \\
+Perplexity decider 1.2 & 0.848 & 0.606 & 0.663 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:split} splits accuracy by agreement. On unanimous videos the rubric classifiers are right 84.8--89.3\% of the time; on 2--1 videos, 59.2--63.4\%. The gap is expected: on a 2--1 video, one of three people already disagrees with the reference, so a predictor that sided with a random labeler would be right only two times in three. The probability also tracks the strength of human consensus: its Spearman correlation with the vote share is 0.663--0.721 for the rubric classifier, against 0.617--0.668 for the direct probability. We recommend that future work on \dataset{} report both slices, and the soft-label metrics, rather than accuracy on the full set alone.
+
+\subsection{Error analysis}
+\pending{Qualitative error analysis on fold 5, each category tied to a count: e.g.\ (i) thumbnail text that models misread (expected from the Bengali scene-text literature); (ii) videos whose promise is delivered only at the end of a long transcript; (iii) religious and political videos where models disagree with the human majority; (iv) Shorts (16.3\% clickbait vs.\ 55.4\% for long-form). Sample, e.g., 50 false positives and 50 false negatives of the best rubric classifier and code them.}
+
+%% ===========================================================================
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Agreement and the meaning of the label}
+Agreement is moderate ($\alpha = 0.46$), and much of the disagreement reflects different thresholds rather than errors. The majority label is a convenient reference, not the truth; on the 2,010 split videos it is the view of two people out of three. Scores against the majority label have a ceiling below 1 that we cannot estimate precisely, which is why we report the leave-one-out human reference, unanimous and split slices, and soft labels.
+
+\paragraph{The sample is not YouTube}
+The videos were sampled to be balanced by an LLM pre-screen, from channels partly chosen because they are clickbait-prone. The 53.0\% clickbait rate, the category mix (religion and political talk shows make up 58\% of the videos) and the 307 Shorts do not represent Bengali YouTube. Precision on a natural stream would be much lower than on \dataset{}.
+
+\paragraph{Gemini influence}
+A Gemini model selected the sample, and a Gemini model wrote the summaries that labelers read by default. Summary errors can propagate into labels \pitodo{a spot-check of about 50 summaries against transcripts was planned; report its result or remove this pointer}, and Gemini-family models may be advantaged. The best decision model in our benchmark is Gemini Decision 2; its lead should be read with this caveat.
+
+\paragraph{Captions only}
+Requiring at least 20 words of Bengali auto-captions excludes videos with captions disabled, little speech or music-heavy content, and shifts the category balance. Auto-captions contain recognition errors and no punctuation; models see these errors, and labelers saw a summary of them. The visual track of the video is not part of the input for models.
+
+\paragraph{The rubric and its inputs}
+The rubric was frozen before the experiments, but the transcript cap was not checked against every model's input limit, and 37 videos were sent shorter transcripts for two models. The rubric questions were written in English, while the content is in Bengali; we did not test Bengali prompts in this version. Each model was run once with fixed prompts; results describe these models, prompts and dates (December 2026), and hosted models change without notice.
+
+\paragraph{Interpreting the weights}
+The rubric classifier's coefficients describe how model-scored features relate to human labels. The features are correlated, and the coefficients change sign for at least one feature (\feat{title_false_claim}) across models. They are evidence about which signals predict the labels, not about how labelers reasoned.
+
+\paragraph{Labelers}
+Labelers could open the video on YouTube, where channel names, view counts and comments are visible; 9.6\% of labels were given after opening it. We cannot rule out that a labeler consulted an AI tool despite the instruction not to. \pitodo{Add labeler demographics (country, dialect) if collected; they matter because the dataset mixes Bangladeshi and Indian Bengali.}
+
+%% ===========================================================================
+\section{Ethics and data statement}
+\label{sec:ethics}
+\paragraph{Labelers}
+Labelers were \pitodo{recruited how; paid how much per label or hour, relative to local wages}. They are identified in the release only by anonymous codes; no names or contact details are released. \pitodo{State institutional ethics review or exemption, and how consent was obtained.}
+
+\paragraph{Content and creators}
+Titles, thumbnails, descriptions and captions belong to their creators and are included for non-commercial research only. They are not covered by the license of the labels. Videos may be removed from YouTube after collection. A clickbait label is a judgment about a single video's packaging under our definition, not about a creator or channel; we discourage using the data to rank or sanction channels.
+
+\paragraph{Dual use}
+A clickbait detector could be used to tune packaging so that it avoids detection while still misleading. We judge this risk small next to the benefit of detection that can be audited feature by feature.
+
+\paragraph{Use of AI}
+LLMs were used in this work as objects of study (\cref{sec:protocol}), to pre-screen candidate videos for sampling and to write the summaries shown to labelers (\cref{sec:sampling,sec:labeling}). \pitodo{Disclose any AI assistance in writing or coding, following the journal's policy.}
+
+%% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+\dataset{} labels Bengali YouTube videos for whether their title and thumbnail promise what the video delivers, with the transcript available to every labeler and every model. On this data, six decision models were more accurate, better calibrated and easier to interpret when asked the rubric's ten questions and combined with an eleven-parameter logistic regression than when asked directly whether a video is clickbait. The features that carry the most weight, misleading thumbnail text, unmet thumbnail promises and overhyped titles, point to the thumbnail as a place where Bengali clickbait detection needs models that read Bengali text in images. \pending{One or two sentences on the generative models and the supervised baselines.} We release the videos' metadata, thumbnails and transcripts, all 15,000 labels, the Dawid--Skene posterior, the folds, the frozen rubric and the evaluation code.
+
+%% ===========================================================================
+\section*{Data availability}
+The dataset is held in a private Hugging Face repository and will be released upon publication at \pending{URL}, under CC BY-NC 4.0 for the labels, annotations, summaries and documentation. The benchmark code, frozen rubric and model outputs will be released at \pending{code URL}.
+
+\section*{CRediT authorship contribution statement}
+\pitodo{One line per author using CRediT roles: Conceptualization, Methodology, Software, Data curation, Investigation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing, Supervision, Funding acquisition.}
+
+\section*{Declaration of competing interest}
+\pitodo{The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.}
+
+\section*{Acknowledgements}
+\pitodo{Thank the labelers (in aggregate) and any funders.}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

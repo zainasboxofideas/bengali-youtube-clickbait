@@ -27,7 +27,7 @@ FEATS = ["thumbnail_content_absent", "thumbnail_promise_unmet", "thumbnail_image
 
 def setup():
     mpl.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
+        "font.family": "Ubuntu Sans", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
         "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2,
         "text.color": TEXT, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
         "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,

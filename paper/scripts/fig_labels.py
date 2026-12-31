@@ -1,42 +1,68 @@
 """Figure: human label distribution and labeler operating points.
 
-(a) videos by number of clickbait votes out of 3; (b) per-labeler sensitivity and specificity from the two-coin
-Dawid-Skene fit (anonymous, aggregate; no codes shown).
+(a) videos by number of clickbait votes out of 3 (diverging blue<->red ordinal scale, rounded bars, direct labels);
+(b) per-labeler sensitivity and false-clickbait rate from the two-coin Dawid-Skene fit (anonymous, aggregate).
     ../.venv/bin/python paper/scripts/fig_labels.py
 """
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.patches import FancyBboxPatch
 
-from style import CB, NOT_CB, ROOT, TEXT, TEXT2, save, setup
+from style import ROOT, TEXT, TEXT2, save, setup
 
 setup()
+plt.rcParams.update({"font.family": "Ubuntu Sans", "font.size": 8, "axes.titlesize": 8.5,
+                     "axes.labelsize": 8})
 D = pd.read_csv(ROOT / "data/labeled/labeled_3x_2026-12-30.csv")
 P = pd.read_csv(ROOT / "data/labeled/ds_2026-12-30_labelers.csv")[["labeler", "sens", "spec", "labels"]]
 P = P[P.labeler.isin(pd.unique(D[["labeler_1", "labeler_2", "labeler_3"]].values.ravel()))]
 
-fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.7), gridspec_kw={"width_ratios": [1, 1.1]})
+# diverging ordinal scale: unanimous not -> split -> unanimous clickbait (CVD-checked with validate_palette.js)
+RAMP = ["#1f6fd1", "#8fbcf0", "#f4a29c", "#d93a3b"]
 v = D.n_clickbait.value_counts().sort_index()
-cols = [NOT_CB, NOT_CB, CB, CB]
-bars = a.bar(v.index, v.values, color=cols, width=0.7)
-for x, y in zip(v.index, v.values):
-    a.text(x, y + 25, f"{y:,}", ha="center", va="bottom", fontsize=8, color=TEXT)
-a.set_xticks([0, 1, 2, 3], ["0/3", "1/3", "2/3", "3/3"])
-a.set_xlabel("Labelers who said clickbait")
-a.set_ylabel("Videos")
-a.set_ylim(0, v.max() * 1.15)
-a.grid(axis="x", visible=False)
-a.text(0.5, -0.30, "majority: not", transform=a.get_xaxis_transform(), ha="center", fontsize=7.5, color=NOT_CB)
-a.text(2.5, -0.30, "majority: clickbait", transform=a.get_xaxis_transform(), ha="center", fontsize=7.5, color=CB)
-a.set_title("(a) Votes per video (n = 5,000)", loc="left")
+n = int(v.sum())
 
-s = b.scatter(1 - P.spec, P.sens, s=12 + P.labels / 25, color=NOT_CB, alpha=0.8, edgecolor="white", linewidth=0.8)
-b.set_xlim(0, 0.45)
+fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 2.55), gridspec_kw={"width_ratios": [1, 1.05], "wspace": 0.28})
+
+# (a) rounded bars, no y axis: direct labels carry the values
+W, top = 0.62, v.max() * 1.22
+for x, y, c in zip(v.index, v.values, RAMP):
+    a.add_patch(FancyBboxPatch((x - W / 2, 0), W, y, boxstyle=f"round,pad=0,rounding_size=0.07",
+                               mutation_aspect=top / 4.2, fc=c, ec="none"))
+    a.add_patch(plt.Rectangle((x - W / 2, 0), W, min(y, 60), fc=c, ec="none"))   # square baseline end
+    a.text(x, y + top * 0.085, f"{y:,}", ha="center", va="bottom", fontsize=8.5, color=TEXT)
+    a.text(x, y + top * 0.025, f"{y / n:.0%}", ha="center", va="bottom", fontsize=7, color=TEXT2)
+a.set_xlim(-0.55, 3.55)
+a.set_ylim(0, top * 1.08)
+a.set_xticks([0, 1, 2, 3], ["0 of 3", "1 of 3", "2 of 3", "3 of 3"])
+a.tick_params(axis="x", length=0, pad=3, labelcolor=TEXT)
+a.set_yticks([])
+for s in ("left", "top", "right"):
+    a.spines[s].set_visible(False)
+a.spines["bottom"].set_color("#bdbdbd")
+a.grid(False)
+# majority brackets under the axis
+for x0, x1, lab in ((-0.33, 1.33, f"majority not ({v[[0, 1]].sum() / n:.0%})"),
+                    (1.67, 3.33, f"majority clickbait ({v[[2, 3]].sum() / n:.0%})")):
+    tr = a.get_xaxis_transform()
+    a.plot([x0, x0, x1, x1], [-0.115, -0.145, -0.145, -0.115], transform=tr, color="#9e9e9e", lw=0.8, clip_on=False)
+    a.text((x0 + x1) / 2, -0.17, lab, transform=tr, ha="center", va="top", fontsize=7, color=TEXT2)
+a.set_title("(a) Labelers who said clickbait, per video", loc="left", pad=8)
+a.text(0, 0.985, f"n = {n:,} videos; {(v[0] + v[3]) / n:.0%} unanimous", transform=a.transAxes,
+       fontsize=7, color=TEXT2, va="top")
+
+# (b) operating points
+b.scatter(1 - P.spec, P.sens, s=10 + P.labels / 22, color=RAMP[0], alpha=0.85, edgecolor="white", linewidth=0.9, zorder=3)
+b.set_xlim(0, 0.42)
 b.set_ylim(0.5, 1.0)
-b.set_xlabel("1 - specificity (false clickbait rate)")
+b.set_xlabel("False clickbait rate (1 − specificity)")
 b.set_ylabel("Sensitivity")
-b.set_title("(b) Labelers, Dawid-Skene estimates (n = 25)", loc="left")
-for n in (100, 500, 2000):
-    b.scatter([], [], s=12 + n / 25, color=NOT_CB, alpha=0.8, label=f"{n:,} labels")
-b.legend(loc="lower right", fontsize=7, handletextpad=0.3, labelspacing=0.9)
-fig.tight_layout()
+b.grid(color="#ececec", linewidth=0.6)
+for s in ("left", "bottom"):
+    b.spines[s].set_color("#bdbdbd")
+b.tick_params(length=0, pad=3)
+b.set_title(f"(b) Labeler operating points (Dawid–Skene, n = {len(P)})", loc="left", pad=8)
+for k in (100, 500, 2000):
+    b.scatter([], [], s=10 + k / 22, color=RAMP[0], alpha=0.85, edgecolor="white", label=f"{k:,} labels")
+b.legend(loc="lower right", fontsize=6.5, handletextpad=0.2, labelspacing=0.8, borderpad=0.2)
 save(fig, "labels")
