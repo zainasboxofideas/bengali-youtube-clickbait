@@ -1,7 +1,7 @@
 """Figure 1: three dataset videos, typeset as a LaTeX table (figures/examples_table.tex).
 
 Only the thumbnails, the three rubric bar charts and the legend swatches are images; every word and number is
-LaTeX. Non-sensitive examples chosen by hand (travel / sports / lifestyle). English titles and content lines are
+LaTeX. Non-sensitive examples chosen by hand (cricket, football, travel). English titles and content lines are
 translations of the Bengali title and of the labelers' summary (native-speaker check pending). The Bengali titles
 are set by XeTeX in Noto Sans Bengali (scripts/fonts, SIL Open Font License).
     ../.venv/bin/python paper/scripts/fig_examples.py
@@ -21,10 +21,10 @@ font_manager.fontManager.addfont(str(ROOT / "paper/scripts/fonts/lmsans10-regula
 plt.rcParams.update({"font.family": "Latin Modern Sans", "font.size": 8,
                      "hatch.linewidth": 0.5})
 EX = [
-    ("X7D53AQmzkk",
-     "The fight to survive 24 hours on a terrifying island | Living on an island for 24 hrs challenge",
-     "A couple's relaxed island holiday: swimming with turtles, a drone tour, lunch on the beach, sandcastles. "
-     "No shipwreck, fire or fight to survive."),
+    ("qWjno7YLXF0",
+     "Watch: Australia stopped the first T20 match out of this fear of India | Ind vs Aus 1st T20 2025 Highlights",
+     "India vs Australia, first T20: India were 97 for 1 when rain stopped play and the match was called off. "
+     "Thumbnail text: \u201cThe suspended match restarts at this new time under the rain rule.\u201d"),
     ("DGF-NDR9pZM",
      "Did Inter Milan hand Real Madrid the night at the Bernab\u00e9u themselves?",
      "Analysis of Real Madrid 2\u20131 Inter: both Madrid goals followed Inter errors, and the video goes through "
@@ -35,7 +35,7 @@ EX = [
      "Thumbnail text: \u201cIn Bangladesh: one hill, one resort!\u201d"),
 ]
 # Bengali titles as published, with the channel / creator name and an emoji removed (channels are not named)
-BN = {"X7D53AQmzkk": "ভয়ংকর দ্বীপে ২৪ ঘণ্টা বেঁচে থাকার লড়াই | Living On A Island For 24 Hrs Challenge",
+BN = {"qWjno7YLXF0": "দেখুনঃ ভারতের এই ভয়ে অস্ট্রেলিয়া প্রথম T20 ম্যাচটি থামিয়ে দিল Ind vs Aus 1st T20 2025 Highlights",
       "DGF-NDR9pZM": "ইন্টার মিলান নিজ হাতে বার্নাব্যুর রাতটা রিয়াল মাদ্রিদকে উপহার দিয়েছে?",
       "HUQHAFIgvAA": "বান্দারবানে নির্জন পাহাড়ে একটাই রিসোর্ট | Ekhaitong Valley | সাবধান ! সবার জন্য না"}
 
