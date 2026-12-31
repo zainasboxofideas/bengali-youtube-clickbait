@@ -10,7 +10,7 @@ from PIL import Image
 from style import ROOT, TEXT, TEXT2, save, setup
 
 setup()
-plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7})
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
 BLUE, RED, GRAY = "#1f6fd1", "#d93a3b", "#8c8c8c"
 FILL = {"in": "#f4f6f9", "thumb": "#eaf2fc", "title": "#fdecec", "ctx": "#f2f2f2", "out": "#ffffff"}
 MONO = "DejaVu Sans Mono"
@@ -55,7 +55,7 @@ head(17.8, 26.6, "\u201cIs this video clickbait?\u201d, with the definition and\
 box(17.0, 1.0, 27.0, 22.3, "#ffffff")
 head(17.8, 22.6, "Rubric: ten yes/no questions (fixed in advance)", 7.6)
 groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE,
-           [("content absent", "people, objects or events missing or minor?"),
+           [("content absent", "people or events missing or minor?"),
             ("promise unmet", "promised outcome not delivered?"),
             ("image fake", "fake, edited or out-of-context image?"),
             ("text misleading", "text on it exaggerates the video?")]),

@@ -25,16 +25,21 @@ FEATS = ["thumbnail_content_absent", "thumbnail_promise_unmet", "thumbnail_image
          "sensational_style", "satire_or_comedy"]
 
 
+BAR, BAR_EDGE = "#a9c6de", "#5f8db3"     # muted steel blue, thin darker outline (seaborn-like)
+INK = "#333333"
+
+
 def setup():
-    from matplotlib import font_manager
-    for f in (Path(__file__).parent / "fonts").glob("*.ttf"):   # Liberation Sans, SIL Open Font License
-        font_manager.fontManager.addfont(str(f))
+    """Plain seaborn-whitegrid look: DejaVu Sans, small type, dotted grid, left/bottom axes only."""
     mpl.rcParams.update({
-        "font.family": "Liberation Sans", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
-        "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2,
-        "text.color": TEXT, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+        "font.family": "DejaVu Sans", "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7,
+        "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5,
+        "axes.edgecolor": INK, "axes.linewidth": 0.7, "axes.labelcolor": INK, "text.color": INK,
+        "xtick.color": INK, "ytick.color": INK, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+        "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+        "axes.grid": True, "grid.color": "#c8c8c8", "grid.linestyle": ":", "grid.linewidth": 0.6,
         "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,
-        "legend.frameon": False, "pdf.fonttype": 42, "lines.linewidth": 2, "lines.markersize": 5,
+        "legend.frameon": False, "pdf.fonttype": 42, "lines.linewidth": 1.2, "lines.markersize": 4,
     })
 
 

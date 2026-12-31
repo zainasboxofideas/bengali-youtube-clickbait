@@ -14,7 +14,7 @@ from PIL import Image
 from style import FEATS, RES, ROOT, TEXT, TEXT2, save, setup
 
 setup()
-plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7})
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
 BLUE, RED, GRAYBAR = "#1f6fd1", "#d93a3b", "#e6e6e6"
 EX = [
     ("X7D53AQmzkk", "Clickbait (3 of 3)",
@@ -65,7 +65,7 @@ for k, (vid, verdict, title, content) in enumerate(EX):
     t.text(0.07, 0.11, verdict, color="white", fontsize=6.8, va="center")
     for j, v in enumerate(votes):
         t.add_patch(Circle((1.32 + j * 0.15, 0.11), 0.055, fc=RED if v else BLUE, ec="none"))
-    for key, txt, size, wrap in (("title", title, 6.8, 44), ("video", content, 6.3, 47)):
+    for key, txt, size, wrap in (("title", title, 6.8, 40), ("video", content, 6.3, 44)):
         y0, h = ROWS[key]
         t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
         t.text(0, 1, "\n".join(textwrap.wrap(txt, wrap)), fontsize=size, color=TEXT, va="top", linespacing=1.3,

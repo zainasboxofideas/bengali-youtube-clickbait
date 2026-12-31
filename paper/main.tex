@@ -22,10 +22,10 @@
 
 \begin{document}
 
-\shorttitle{Dhoka-5K: Bengali YouTube clickbait}
+\shorttitle{BanglaTubeBait: Bengali YouTube clickbait}
 \shortauthors{M. Zaina}
 
-\title[mode=title]{Dhoka-5K: a multimodal Bengali YouTube clickbait dataset with content-aware labels and a benchmark of decision models}
+\title[mode=title]{BanglaTubeBait: a multimodal Bengali YouTube clickbait dataset with content-aware labels and a benchmark of decision models}
 
 \author[aff1]{Maryam Zaina}\cormark[1]
 \ead{corresponding.author@example.org}% PI: replace
@@ -34,7 +34,7 @@
             country={Country}}
 
 \begin{abstract}
-Clickbait is content whose title or thumbnail is built to attract clicks by hiding, exaggerating or misrepresenting what it delivers. Whether a YouTube video is clickbait therefore depends on its content, yet existing Bengali clickbait datasets are annotated from the title and thumbnail alone. We present \dataset{} (from the Bengali \emph{dhoka}, deception), to our knowledge the first Bengali YouTube clickbait dataset labeled with the title, thumbnail and transcript all available: 5,000 videos from 344 channels, each judged independently by three labelers (15,000 labels). On it we conduct the first evaluation of decision models for Bengali clickbait detection. Decision models are a recent class of LLM services, now offered by Google, OpenAI, Microsoft and others, that answer a yes/no question with a probability instead of free text, as automated moderation requires. We encode the labelers' guidelines as ten yes/no questions comparing the thumbnail and title with the content, and train an eleven-parameter logistic regression on a model's answers, the \emph{rubric classifier}. In channel-grouped five-fold cross-validation it outperforms direct prompting for all six decision models and yields well-calibrated probabilities (expected calibration error at most 0.035). The best, on Gemini Decision 2, reaches macro-F1 0.787 and agrees with a two-labeler consensus at least as often as the third labeler does. Six generative multimodal LLMs reach comparable accuracy at higher cost, and supervised baselines on pretrained image and text features remain 0.036 macro-F1 below the best rubric classifier. Across all models, overhyped titles, misleading thumbnail text and unmet thumbnail promises are the strongest signals of clickbait. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
+Clickbait is content whose title or thumbnail is built to attract clicks by hiding, exaggerating or misrepresenting what it delivers. Whether a YouTube video is clickbait therefore depends on its content, yet existing Bengali clickbait datasets are annotated from the title and thumbnail alone. We present \dataset{}, to our knowledge the first Bengali YouTube clickbait dataset labeled with the title, thumbnail and transcript all available: 5,000 videos from 344 channels, each judged independently by three labelers (15,000 labels). On it we conduct the first evaluation of decision models for Bengali clickbait detection. Decision models are a recent class of LLM services, now offered by Google, OpenAI, Microsoft and others, that answer a yes/no question with a probability instead of free text, as automated moderation requires. We encode the labelers' guidelines as ten yes/no questions comparing the thumbnail and title with the content, and train an eleven-parameter logistic regression on a model's answers, the \emph{rubric classifier}. In channel-grouped five-fold cross-validation it outperforms direct prompting for all six decision models and yields well-calibrated probabilities (expected calibration error at most 0.035). The best, on Gemini Decision 2, reaches macro-F1 0.787 and agrees with a two-labeler consensus at least as often as the third labeler does. Six generative multimodal LLMs reach comparable accuracy at higher cost, and supervised baselines on pretrained image and text features remain 0.036 macro-F1 below the best rubric classifier. Across all models, overhyped titles, misleading thumbnail text and unmet thumbnail promises are the strongest signals of clickbait. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
 \end{abstract}
 
 \begin{keywords}
@@ -123,7 +123,7 @@ Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbai
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.55\textwidth]{figures/labels.pdf}
+\includegraphics[width=0.5\textwidth]{figures/labels.pdf}
 \caption{How strict each labeler was; one dot per labeler. The vertical axis is the share of clickbait videos the labeler called clickbait; the horizontal axis is the share of non-clickbait videos they called clickbait. Since the true class of a video is unknown, both are estimated from all 15,000 labels with the Dawid--Skene model described below. Strict labelers sit lower left and lenient ones upper right; dot size shows the number of labels.}
 \label{fig:labels}
 \end{figure}
@@ -206,8 +206,8 @@ On the 10,980 human-reference cases, a single labeler reaches macro-F1 0.816 aga
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/benchmark.pdf}
-\caption{Macro-F1 of all twelve LLMs on the test fold (997 videos), asked directly with a tuned cutoff (light) and through the rubric classifier (dark, with 95\% intervals); both are trained on the same 250 videos. The dashed line is the best supervised baseline without an LLM (\cref{tab:supervised}). The axis starts at 0.5, the macro-F1 of random guessing.}
+\includegraphics[width=0.85\textwidth]{figures/benchmark.pdf}
+\caption{Macro-F1 of all twelve LLMs on the test fold (997 videos). Bars: the rubric classifier, with 95\% intervals; diamonds: the same model asked directly, with a cutoff tuned on the same 250 training videos. The dashed line is the best supervised baseline without an LLM (\cref{tab:supervised}). The axis starts at 0.5, the macro-F1 of random guessing.}
 \label{fig:benchmark}
 \end{figure}
 
@@ -321,8 +321,8 @@ All & 5,000 & 53\% & 60\% & 0.817 & 0.829 & 0.844 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.62\textwidth]{figures/coefficients.pdf}
-\caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
+\includegraphics[width=0.75\textwidth]{figures/coefficients.pdf}
+\caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it; values are printed in each cell. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
 \label{fig:coefficients}
 \end{figure}
 

@@ -4,7 +4,7 @@ Draft of 2026-12-30. All placeholders show in red in the PDF (`\pending`, `\tbd`
 
 ## Decisions needed
 
-1. **Dataset name.** Named Dhoka-5K (Bengali *dhoka*, deception), one macro in `macros.tex`. The HF repo id is unchanged.
+1. **Dataset name.** Named BanglaTubeBait (Bangla + YouTube + clickbait, after BanglaBait and BanClickThumb), one macro in `macros.tex`. The HF repo id is unchanged.
    a working name I made up; pick the real one (the HF card says "Bengali YouTube Clickbait (5K)").
 2. **Failure policy in the 5-fold results.** DECISIONS.md says refusals count as wrong in headline results.
    `bench/analyze_decisions.py` drops unanswered videos instead (Gemini Decision 2: n = 4,991; GPT-6 Luna
