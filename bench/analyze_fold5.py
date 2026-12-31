@@ -72,6 +72,7 @@ def main():
         kind = "decision" if model in DECISION else "generative"
         (dr, dcost), (rb, rcost) = load(model, "direct"), load(model, "rubric")
         rb = rb.reindex(columns=FEATS).dropna()
+        dr = dr.dropna(subset=["clickbait"])   # a refusal stored as {"clickbait": null} is unanswered
         # training rows (answered only)
         trd = [v for v in train_ids if v in dr.index]
         trr = [v for v in train_ids if v in rb.index]

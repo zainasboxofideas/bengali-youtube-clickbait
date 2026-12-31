@@ -1,0 +1,45 @@
+"""Rebuild the local files the benchmark scripts read, from the Hugging Face release.
+
+    python scripts/export_from_hf.py [--src DIR]      # DIR: a local snapshot of the HF dataset (default: download)
+
+Writes data/labeled/labeled_3x_2026-12-30.csv, data/labeled/ds_2026-12-30_aggregated.csv,
+data/labeled/ds_2026-12-30_labelers.csv, data/thumbnails/<id>.jpg and data/transcripts/captions/<id>.txt.
+The column names match what bench/*.py and paper/scripts/*.py expect.
+"""
+import argparse
+import glob
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "bruteforcebun/bengali-youtube-clickbait-5k"
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--src", help="local snapshot of the HF dataset repo")
+a = ap.parse_args()
+src = Path(a.src) if a.src else None
+if src is None:
+    from huggingface_hub import snapshot_download
+    src = Path(snapshot_download(REPO, repo_type="dataset"))
+
+V = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob(str(src / "data/videos-*.parquet"))))
+out = ROOT / "data/labeled"
+out.mkdir(parents=True, exist_ok=True)
+cols = ["video_id", "title", "channel", "channel_id", "category", "format", "label", "n_clickbait", "unanimous",
+        "label_1", "label_2", "label_3", "labeler_1", "labeler_2", "labeler_3", "seconds_1", "seconds_2", "seconds_3",
+        "gemini_label"]
+V[cols].assign(p_clickbait=V.gemini_p_clickbait).to_csv(out / "labeled_3x_2026-12-30.csv", index=False)
+pd.DataFrame({"video_id": V.video_id, "n_clickbait": V.n_clickbait, "majority": V.label,
+              "p_ds": V.dawid_skene_p_clickbait, "ds_label": V.dawid_skene_label,
+              "changed": (V.dawid_skene_label != V.label).astype(int)}).to_csv(
+    out / "ds_2026-12-30_aggregated.csv", index=False)
+pd.read_parquet(src / "data/labelers.parquet").rename(columns={"sensitivity": "sens", "specificity": "spec"}).to_csv(
+    out / "ds_2026-12-30_labelers.csv", index=False)
+
+(ROOT / "data/thumbnails").mkdir(parents=True, exist_ok=True)
+(ROOT / "data/transcripts/captions").mkdir(parents=True, exist_ok=True)
+for r in V.itertuples():
+    (ROOT / f"data/thumbnails/{r.video_id}.jpg").write_bytes(r.thumbnail["bytes"])
+    (ROOT / f"data/transcripts/captions/{r.video_id}.txt").write_text(r.transcript, encoding="utf-8")
+print(f"wrote {len(V)} videos from {src}")

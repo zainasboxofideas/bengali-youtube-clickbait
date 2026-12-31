@@ -120,6 +120,7 @@ def main():
 
     for model in models:
         dr, rb = load(model, "direct"), load(model, "rubric")
+        dr = dr.dropna()   # a refusal stored as {"clickbait": null} counts as unanswered (failure policy)
         ids = D.index[D.index.isin(dr.index) & D.index.isin(rb.index.intersection(rb.dropna().index))]
         cov = {"coverage_direct": D.index.isin(dr.index).mean(), "coverage_rubric": D.index.isin(rb.dropna().index).mean()}
         S = D.loc[ids]
@@ -178,7 +179,8 @@ def main():
         # Failure policy (docs/DECISIONS.md 2026-12-30): every metric below is over all 5,000 videos; a video the
         # model did not answer (either request failed, e.g. a content-filter refusal) counts as wrong:
         # predicted label = 1 - truth, probability = 1 - truth. Coefficients and the learning curve above use
-        # answered videos only.
+        # answered videos only, and so do the calibration and correlation metrics (ECE, Spearman, Brier), which
+        # would otherwise score the substituted 0/1 probabilities as if the model had given them.
         feat_ids, feat_fold = ids, fold
         answered = D.index.isin(ids)
         yf = D.label.to_numpy()
@@ -203,9 +205,9 @@ def main():
             boots.append({"model": model, "what": f"auc:{meth}", "estimate": roc_auc_score(y, p_),
                           "ci_low": ci(ba)[0], "ci_high": ci(ba)[1]})
             r = {"model": model, "method": meth, "reference": "majority", **cov, **metrics(y, l_, p_),
-                 "ece": ece(y, p_) if meth != "rubric_any" else np.nan,
-                 "spearman_vs_votes": spearmanr(p_, soft).correlation,
-                 "brier_vs_dawid_skene": float(np.mean((p_ - S.p_ds.to_numpy()) ** 2)),
+                 "ece": ece(y[answered], p_[answered]) if meth != "rubric_any" else np.nan,
+                 "spearman_vs_votes": spearmanr(p_[answered], soft[answered]).correlation,
+                 "brier_vs_dawid_skene": float(np.mean((p_ - S.p_ds.to_numpy())[answered] ** 2)),
                  "acc_unanimous": (l_ == y)[S.unanimous.to_numpy() == 1].mean(),
                  "acc_split_2_1": (l_ == y)[S.unanimous.to_numpy() == 0].mean()}
             rows.append(r)
@@ -215,7 +217,8 @@ def main():
             t5 = fold == 5
             rows5.append({"model": model, "method": meth, **metrics(y[t5], l_[t5], p_[t5])})
             preds.append(pd.DataFrame({"video_id": ids, "fold": fold, "model": model, "method": meth,
-                                       "p_clickbait": np.round(p_, 4), "pred": l_}))
+                                       "p_clickbait": np.round(p_, 4), "pred": l_,
+                                       "answered": answered.astype(int)}))
         for a_, b_ in [("rubric_lr", "direct"), ("rubric_lr", "direct_tuned"), ("rubric_lr", "rubric_lr_nostyle")]:
             d = channel_boot(g, lambda i: f1_score(y[i], L[a_][i], average="macro")
                              - f1_score(y[i], L[b_][i], average="macro"))

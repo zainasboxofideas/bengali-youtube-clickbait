@@ -50,8 +50,12 @@ def main():
 
     thumb = a.thumb or pd.read_csv(RES / "thumb_metrics.csv").sort_values("auc").backbone.iloc[-1]
     tf = RES / "text_features"
-    for p in tf.glob("*.ids.txt"):  # all feature files must share the row order
-        assert p.read_text().split() == D.video_id.tolist(), p
+    thumb_ids = RES / f"thumb_features/{thumb}.ids.txt"
+    for p in [*tf.glob("*.ids.txt"), *([thumb_ids] if thumb_ids.exists() else [])]:  # all features share row order
+        if p.read_text().split() != D.video_id.tolist():
+            raise ValueError(f"{p} was computed for a different video list; recompute it")
+    if (RES / f"thumb_features/{thumb}.npy").exists() and not thumb_ids.exists():
+        raise ValueError(f"thumb_features/{thumb}.npy has no .ids.txt; rerun bench/thumb_baselines.py")
     B = {"thumbnail": load(RES / f"thumb_features/{thumb}.npy"),
          "title_bge": load(tf / "bge_m3__title.npy"),
          "title_banglabert": load(tf / "banglabert__title.npy"),

@@ -41,9 +41,11 @@ SEED = 2026
 
 
 def features(name, ids):
-    out = FEAT / f"{name}.npy"
+    out, idf = FEAT / f"{name}.npy", FEAT / f"{name}.ids.txt"
+    if out.exists() and idf.exists() and idf.read_text().split() == list(ids):
+        return np.load(out)   # cache is reused only if it was computed for exactly this video order
     if out.exists():
-        return np.load(out)
+        print(f"  {name}: cached features do not match the current video list; recomputing", flush=True)
     torch.set_num_threads(12)
     m = timm.create_model(BACKBONES[name], pretrained=True, num_classes=0).eval()
     cfg = timm.data.resolve_data_config({}, model=m)
@@ -59,6 +61,7 @@ def features(name, ids):
     X = np.concatenate(X)
     FEAT.mkdir(parents=True, exist_ok=True)
     np.save(out, X)
+    idf.write_text("\n".join(ids) + "\n")
     return X
 
 

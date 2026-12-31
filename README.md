@@ -1,56 +1,48 @@
-# Bengali Clickbait Dataset Collection from YouTube
+# Bengali YouTube clickbait: dataset and rubric-based benchmark
 
-## Intro
+Code, frozen rubric, prompts and model outputs for the paper *Promise versus delivery: a multimodal Bengali
+YouTube clickbait dataset and a rubric-based benchmark of decision models and multimodal LLMs*.
 
-This is a research project that is intended to be submitted at the Q1 elseiver journals. Currently
-there is no existing Bangla dataset on YouTube channels that includes both the title, transcript, 
-and the thumbnail. Our goal is to create the first Bengali dataset of such form that includes these
-information and determine whether a video is a clickbait or not.
+The dataset itself (5,000 videos, thumbnails, titles, transcripts, metadata, 15,000 labels, Dawid–Skene
+posteriors, folds) is on Hugging Face:
+<https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k> (CC BY-NC 4.0).
 
-## Rough Schema
+## What is here
 
+| Path | Contents |
+|---|---|
+| `docs/BENCHMARK_RUBRIC.md`, `docs/rubric_versions/` | The frozen benchmark rubric v1.1 (SHA-256 `260bbbd6…baf5`) and its earlier draft |
+| `docs/RUBRIC.md`, `docs/RUBRIC_BN.md` | The labelers' guidelines (English and Bengali) |
+| `docs/DECISIONS.md` | Dated log of design decisions and protocol deviations |
+| `src/` | Collection pipeline: channel discovery, scraping, caption language check, pre-screen, summaries, release |
+| `scripts/` | Sampling and rebalancing, label aggregation (Dawid–Skene), folds, release builders |
+| `labeling_site/` | The FastAPI labeling tool (one video at a time, no going back) |
+| `data/splits/` | Channel-grouped folds (`folds_v1.csv`) and the 250-video training sample for generative models |
+| `bench/run_decisions.py` | Decision-model requests (direct and rubric), including the transcript length fallback |
+| `bench/run_generative.py` | Generative-LLM requests with the same inputs and question wording |
+| `bench/analyze_decisions.py` | 5-fold evaluation: predictors, rubric classifier, bootstrap intervals, coefficients, learning curve |
+| `bench/analyze_fold5.py` | Cross-family comparison on fold 5 (Table 3 of the paper) |
+| `bench/thumb_baselines.py`, `bench/embed_text.py`, `bench/fusion_baselines.py` | Supervised baselines on frozen embeddings (Table 4) |
+| `bench/results/` | Metric tables behind every number in the paper; `model_outputs/` holds every raw model answer (gzipped JSON lines, one per model, task and video) |
+| `paper/` | LaTeX source, figure scripts and the compiled PDF |
+
+## Reproducing the benchmark
+
+Python 3.12; install `pandas numpy scikit-learn scipy timm transformers pillow python-dotenv requests`.
+Model requests need `OPENROUTER_API_KEY` in `.env`; the analysis scripts run from the cached outputs.
+
+```bash
+python bench/analyze_decisions.py      # Table 2, coefficients, learning curve
+python bench/analyze_fold5.py          # Table 3
+python bench/thumb_baselines.py --backbones efficientnet_b0 resnet50 convnext_tiny clip_vit_b16 siglip_vit_b16
+python bench/embed_text.py && python bench/fusion_baselines.py --thumb clip_vit_b16   # Table 4
 ```
-    link: URL
-    title: str             # In Bengali
-    transcript: str        # In Bengali, please figure out how to download the audio
-                           # given a video link and transcribe it using Gemini or some
-                           # other google services. API will be provided upon request
-    thumbnail: Image       
-    tags: str              # Hashtags of the video
-    channel: str           # YouTube channel it was scrapped from
-    release_date: Date
-    metadata: json
-```
 
-## Rough Methodology
+The analysis scripts read the labels from the Hugging Face release (saved locally under `data/labeled/`) and the
+raw answers from `bench/results/decisions/` and `bench/results/generative/`; to use the published copies, unpack
+`bench/results/model_outputs/` there with `gunzip`.
 
-First we select a few categories of channels to scrap videos from. These categories include
+## Citation
 
-- News
-- Entertainment
-- Sports
-- Tech
-
-etc. Feel free to include more if you think there are more. We can have up to 15 categories of
-channels. 
-
-Once we select the topics, we scrap for top C channels (in terms of number of users subscribed)
-and select the most recent V videos from those channels. Pull the data according to the schema from
-those videos and compile all of them in a csv / excel file.
-
-Once we are done, we should create a website that includes: `title`, `transript` and the `thumbnail`
-(don't include channel name since certain channel names can create bias). The website should contain
-some anti AI measure: for example, the labelers should see only one row at a time. They must label that
-row before going to the next row and they can't come back and relabel the row again. The labeler will also
-be given a rubric on how to label the datasets. We should decide on that rubric before making the website.
-
-We should hire 3 labelers from the freelancing sites (we need to post these listings in a site) for these 
-data labeling process. We will have approximately C * V data to label. We will take the majority vote for 
-the clickbait label. Clickbait = 1 and Non-clickbait = 0. 
-
-For now, assume C = 100 and V = 100 but they are subject to change if we need the need.
-
-Then we should also benchmark from frontier AIs on this dataset to measure their accuracy, precision, recall
-on this compared to human labelers. Possibly some model training is also in our mind. 
-
-Please get started on it and let me know the blockers / questions if any!
+See `release/hf_card.md` for the dataset citation. License: CC BY-NC 4.0 for labels and annotations; titles,
+thumbnails and captions remain the property of their creators.

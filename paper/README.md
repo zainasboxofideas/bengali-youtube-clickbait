@@ -9,45 +9,39 @@ Draft manuscript for a Q1 Elsevier journal (written for *Information Processing 
 |---|---|
 | `main.tex` | The manuscript (`elsarticle`, `[preprint,12pt,authoryear]`, `elsarticle-harv` author-year citations) |
 | `macros.tex` | Placeholder macros (`\pending`, `\tbd`, `\pitodo`, `\citeneeded`, all red) and notation |
-| `references.bib` | 53 entries, each fetched from doi.org (CrossRef/DataCite) and cross-checked in OpenAlex on 2026-12-30 |
-| `figures/` | `rubric.pdf` (from `scripts/fig_rubric.py` in the project root) and the figures below |
+| `references.bib` | 54 entries: 53 fetched from doi.org (CrossRef/DataCite) and cross-checked in OpenAlex, plus BGE-M3 from the arXiv API (2026-12-30) |
+| `figures/` | Figures, each produced by the script of the same name in `scripts/` (table below) |
 | `scripts/` | One script per figure; each reads the result files directly |
-| `NOTES_FOR_PI.md` | Open questions, every placeholder, unsure claims |
+| `NOTES_FOR_PI.md` | Open questions, every placeholder, claims checked against sources |
+| `main_long_draft.tex` | The earlier 34-page single-column draft, kept for reference |
 
 ## Building
 
-Builds locally with Tectonic 0.17.0 (installed 2026-12-30 in `~/.local/bin`; it fetches LaTeX packages on first
-use). The draft compiles without errors, undefined references or missing citations (34 pages in the `preprint,12pt`
-layout); remaining warnings are overfull boxes to polish.
-
-To build:
+Two-column Elsevier layout (`elsarticle`, `5p`), compiled with Tectonic 0.17.0 (XeTeX):
 
 ```bash
 cd paper
-tectonic -X compile main.tex   # or, with TeX Live: latexmk -pdf main.tex
+tectonic -X compile main.tex
 ```
 
-or upload the `paper/` folder to Overleaf (it ships `elsarticle.cls` and `elsarticle-harv.bst`) and compile with
-pdfLaTeX. The text avoids Bengali script so that pdfLaTeX works; if Bengali examples are added later, switch to
-XeLaTeX or LuaLaTeX with a Bengali font (e.g. `fontspec` plus Noto Sans Bengali).
+The main text is 7 pages, references 2. Figures use the Ubuntu Sans font; thumbnails in Figure 1 are read from
+`data/thumbnails/` (run `scripts/export_from_hf.py` in the project root to get them from the HF release).
 
 ## Regenerating the figures
 
 From the project root:
 
 ```bash
-for f in labels direct_vs_rubric coefficients learning_curve calibration; do
-  ../.venv/bin/python paper/scripts/fig_$f.py
-done
+for f in examples labels method coefficients; do ../.venv/bin/python paper/scripts/fig_$f.py; done
 ```
 
-| Figure | Script | Reads |
-|---|---|---|
-| `labels.pdf` | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` (sens/spec/labels only) |
-| `direct_vs_rubric.pdf` | `fig_direct_vs_rubric.py` | `bench/results/decisions_bootstrap.csv` |
-| `coefficients.pdf` | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
-| `learning_curve.pdf` | `fig_learning_curve.py` | `bench/results/decisions_learning_curve.csv` |
-| `calibration.pdf` | `fig_calibration.py` | `bench/results/decisions_predictions.csv`, labels |
+| Figure in paper | File | Script | Reads |
+|---|---|---|---|
+| 1 | `examples.pdf` | `fig_examples.py` | thumbnails, labels, `bench/results/decisions_predictions.csv` |
+| 2 | `labels.pdf` | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` |
+| 3 | `method.pdf` | `fig_method.py` | one thumbnail (illustration only) |
+| 4 | `coefficients.pdf` | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
+| not in paper | `direct_vs_rubric.pdf`, `learning_curve.pdf`, `calibration.pdf` | `fig_*.py` | result files (dropped when the paper was shortened) |
 
 Colours are the dataviz skill's reference categorical palette (first six slots), validated with its
 `validate_palette.js` (light mode: no failures; four slots below 3:1 contrast, so every series also has its own

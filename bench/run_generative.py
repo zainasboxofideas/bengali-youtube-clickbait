@@ -164,7 +164,9 @@ def main():
         with ThreadPoolExecutor(a.workers) as ex, path.open("a") as fh:
             futs = [ex.submit(call, s, key, m, r, t) for r in todo]
             for f in as_completed(futs):
-                rec = f.result()
+                if f.cancelled():   # not started before the budget stop; nothing was paid for
+                    continue
+                rec = f.result()   # requests already in flight still finish and are written
                 with lock:
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()

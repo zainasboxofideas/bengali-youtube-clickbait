@@ -89,10 +89,11 @@ def main():
     X = np.stack([E[owner == i].mean(0) for i in range(len(L))])
     if pool == "cls":
         X /= np.linalg.norm(X, axis=1, keepdims=True)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / "smoke" if a.limit else OUT   # smoke tests never land next to the full feature files
+    out.mkdir(parents=True, exist_ok=True)
     stem = f"{a.encoder}__{a.field}" + (f"__first{a.limit}" if a.limit else "")
-    np.save(OUT / f"{stem}.npy", X)
-    (OUT / f"{stem}.ids.txt").write_text("\n".join(L.video_id) + "\n")
+    np.save(out / f"{stem}.npy", X)
+    (out / f"{stem}.ids.txt").write_text("\n".join(L.video_id) + "\n")
     print(f"saved {OUT / stem}.npy {X.shape}")
 
 

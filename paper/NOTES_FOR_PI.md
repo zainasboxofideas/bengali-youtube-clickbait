@@ -114,3 +114,4 @@ Draft of 2026-12-30. All placeholders show in red in the PDF (`\pending`, `\tbd`
   "Scientific Agent Skills" (arXiv:2609.00065) if they materially contributed; I did not add it. Your call.
 
 - 2026-12-30: BanClickThumb statements checked against arXiv:2607.17182 (Sec. 4.1-4.2): disagreements 'resolved through structured discussion'; kappa 0.83-0.93 reported without saying before/after discussion; annotators saw thumbnail+title; class balance kept during collection, pool size not reported.
+- 2026-12-30: BanglaBait (arXiv:2311.06204, Sec. 3.2): three annotators, majority vote, Fleiss kappa 0.62; annotators label article titles (publisher hidden).

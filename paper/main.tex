@@ -51,7 +51,14 @@ Clickbait detection \sep Bengali \sep Multimodal dataset \sep YouTube \sep Annot
 \section{Introduction}
 \label{sec:intro}
 
-Clickbait on video platforms is a mismatch between packaging and product. A viewer sees a thumbnail and a title, clicks, and finds that the video does not contain what was promised. Consider a video titled, in translation, ``Did I reveal Zara Gaming's face?'', which turns out to be a travel vlog in which the face reveal never happens. Nothing in the title is false in isolation; the deception is visible only when the promise is checked against the content.
+Clickbait on video platforms is a mismatch between packaging and product. A viewer sees a thumbnail and a title, clicks, and finds that the video does not contain what was promised. The first video in \cref{fig:examples} promises a fight for survival, with a burning boat, a shark and a cry for help on the thumbnail; the video is a relaxed island holiday. The third has an equally loud title (``Beware! Not for everyone'') and delivers exactly what it announces. Read on their own, the two titles are equally loud. Only the content tells them apart.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/examples.pdf}
+\caption{Three videos from \dataset{}. Labelers judged each one with the transcript available; models receive the same inputs. Left: the thumbnail and title promise danger that the video never shows. Middle: the decision model's direct answer calls it clickbait (0.80), but its rubric answers find no deception except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
+\label{fig:examples}
+\end{figure*}
 
 Most clickbait datasets cannot express this check. English work began with headlines alone \citep{chen2015misleading,chakraborty2016stop,potthast2018challenge}; video datasets add thumbnails and metadata \citep{shang2019reliable,varshney2021unified,islam2026ytclickbait}. Bengali resources label news headlines \citep{mahtab2023banglabait}, label YouTube metadata automatically \citep{imran2024baitbuster}, or label thumbnail--title pairs judged without the video \citep{islam2026banclickthumb}. A label assigned from the packaging alone measures whether a title \emph{looks} like clickbait, not whether it \emph{is}.
 
@@ -90,7 +97,7 @@ LLMs serve as annotators \citep{gilardi2023chatgpt,jo2026harmful} and judges \ci
 \toprule
 Dataset & Items & Annotators saw & Agreement \\
 \midrule
-BanglaBait & 15,056 news & title, body & \pitodo{check} \\
+BanglaBait & 15,056 news & title & $\kappa = 0.62$ \\
 BaitBuster-Bangla & 253,070 videos & automated & -- \\
 BanClickThumb & 7,147 videos & thumbnail, title & $\kappa$ 0.83--0.93$^{\dagger}$ \\
 YTClickbait21K$^{*}$ & 21,238 videos & title, metadata, thumbnail & $\kappa = 0.65$ \\
@@ -119,7 +126,7 @@ Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbai
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.78\textwidth]{figures/labels.pdf}
-\caption{Human labels. (a) Videos by number of the three labelers who said clickbait; colour runs from unanimous not-clickbait (blue) to unanimous clickbait (red). (b) Each labeler's sensitivity against false clickbait rate, estimated by the Dawid--Skene model; marker area is proportional to labels given.}
+\caption{Human labels. (a) Videos by number of the three labelers who said clickbait; color runs from unanimous not-clickbait (blue) to unanimous clickbait (red). (b) Each labeler's sensitivity against false clickbait rate, estimated by the Dawid--Skene model; marker area is proportional to labels given.}
 \label{fig:labels}
 \end{figure*}
 
@@ -134,7 +141,7 @@ The likelihood is $\prod_i (a_i + b_i)$. EM \citep{dempster1977em} alternates th
 \sens_j = \frac{\sum_{i \in \mathcal{I}_j} \post_i y_{ij} + 2}{\sum_{i \in \mathcal{I}_j} \post_i + 4}, \quad
 \spec_j = \frac{\sum_{i \in \mathcal{I}_j} (1-\post_i)(1-y_{ij}) + 2}{\sum_{i \in \mathcal{I}_j} (1-\post_i) + 4},
 \end{equation}
-and $\prev = \frac{1}{N}\sum_i \post_i$, where $\mathcal{I}_j$ are the videos labeled by $j$ and the constants are a Beta(3,3) prior that keeps estimates for labelers with few labels away from 0 and 1. We initialise $\post_i$ at the vote share and iterate to convergence. With equal, symmetric labelers and $\prev = 1/2$ the posterior decision is majority vote. The released \texttt{dawid\_skene\_p\_clickbait} is $\post_i$; its label differs from the majority on 65 videos (1.3\%), typically where a single clickbait vote came from a strict labeler. We use the majority label as the reference and release $\post_i$ and the vote share as soft labels.\pitodo{refit on the 15,000 released labels only?}
+and $\prev = \frac{1}{N}\sum_i \post_i$, where $\mathcal{I}_j$ are the videos labeled by $j$ and the constants are a Beta(3,3) prior that keeps estimates for labelers with few labels away from 0 and 1. We initialize $\post_i$ at the vote share and iterate to convergence. With equal, symmetric labelers and $\prev = 1/2$ the posterior decision is majority vote. The released \texttt{dawid\_skene\_p\_clickbait} is $\post_i$; its label differs from the majority on 65 videos (1.3\%), typically where a single clickbait vote came from a strict labeler. We use the majority label as the reference and release $\post_i$ and the vote share as soft labels.\pitodo{refit on the 15,000 released labels only?}
 
 \paragraph{Release and folds}
 Each record holds the video metadata (as of November--December 2026), thumbnail, transcript, summary, three labels with anonymous labeler codes and timings, majority label, vote count and Dawid--Skene posterior. Religion (1,504 videos) and political talk shows (1,397) are the largest of 15 categories; 307 videos are Shorts, of which 16.3\% are clickbait against 55.4\% of long-form videos. All videos of a channel share a fold, so no model is tested on a channel it was trained on \citep{gorman2019splits,sogaard2021random}. Five folds of 996--1,007 videos have clickbait rates of 0.527--0.532; fold 5 (997 videos, 59 channels) is the official test set.
@@ -148,8 +155,8 @@ The benchmark rubric (\cref{fig:rubric}; frozen before any experiment, SHA-256 \
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.86\textwidth]{figures/rubric.pdf}
-\caption{The frozen two-check rubric. Each feature is one yes/no question; the eight deception features compare the thumbnail or title with the transcript, and the two context features record style and satire.}
+\includegraphics[width=\textwidth]{figures/method.pdf}
+\caption{Benchmark overview. Each LLM receives the labelers' inputs and answers two separate requests: the direct question and the ten rubric questions of the frozen two-check rubric (wording abbreviated). The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
 \label{fig:rubric}
 \end{figure*}
 
@@ -157,13 +164,13 @@ The benchmark rubric (\cref{fig:rubric}; frozen before any experiment, SHA-256 \
 Every model receives the Bengali title, the thumbnail (up to 1280$\times$720) and the full transcript, marked as unpunctuated auto-captions. Transcripts over 100,000 characters (33 videos) keep the first 70,000 and last 30,000 characters, so the ending is always seen. For two decision models whose limits are in tokens or bytes (Liquid d1.3, Microsoft Decision 1.1), 37 requests exceeded the limit and were retried once with a 50,000-character transcript; we report this deviation rather than re-freezing. Models never see the channel name, summary or engagement counts.
 
 \paragraph{Models}
-\emph{Decision models} (via OpenRouter's decisions endpoint\citeneeded{OpenRouter docs URL}): Typesafe Jev 1.16, Google Gemini Decision 2, OpenAI GPT-6 Luna Decisions, Microsoft Decision 1.1, Liquid d1.3 and Perplexity decider 1.2. Each request carries the inputs and typed yes/no questions and returns the probability of \emph{yes}. \emph{Generative multimodal LLMs}: Claude Haiku 5.5, GPT-6 Luna, Gemini 3.1 Pro, Gemini 3.1 Flash-Lite, Qwen3-VL 235B \citep{bai2025qwen3vl} and Gemma 4 31B \citep{gemma2026gemma4}, at temperature 0, with the same question wording and a JSON reply of integer probabilities 0--100. \emph{Supervised baselines}: L2 logistic regression on frozen embeddings, from image backbones (EfficientNet-B0 \citep{tan2019efficientnet}, ResNet-50 \citep{he2016resnet}, ConvNeXt-Tiny \citep{liu2022convnext}, CLIP \citep{radford2021clip}, SigLIP \citep{zhai2023siglip}; thumbnails resized without cropping) and text encoders (BanglaBERT \citep{bhattacharjee2022banglabert} and BGE-M3 \citep{chen2024bgem3}; transcripts embedded in 512-token windows and averaged), alone and concatenated. A variant adds title--transcript \emph{gap features} $|u-v|$, $u \odot v$ and $\cos(u,v)$ for title and transcript embeddings $u, v$, which let a linear model see a mismatch between promise and content.
+\emph{Decision models} (via OpenRouter's decisions endpoint\footnote{\url{https://openrouter.ai/docs}}): Typesafe Jev 1.16, Google Gemini Decision 2, OpenAI GPT-6 Luna Decisions, Microsoft Decision 1.1, Liquid d1.3 and Perplexity decider 1.2. Each request carries the inputs and typed yes/no questions and returns the probability of \emph{yes}. \emph{Generative multimodal LLMs}: Claude Haiku 5.5, GPT-6 Luna, Gemini 3.1 Pro, Gemini 3.1 Flash-Lite, Qwen3-VL 235B \citep{bai2025qwen3vl} and Gemma 4 31B \citep{gemma2026gemma4}, at temperature 0 with low reasoning effort where offered, with the same question wording and a JSON reply of integer probabilities 0--100. \emph{Supervised baselines}: L2 logistic regression on frozen embeddings, from image backbones (EfficientNet-B0 \citep{tan2019efficientnet}, ResNet-50 \citep{he2016resnet}, ConvNeXt-Tiny \citep{liu2022convnext}, CLIP \citep{radford2021clip}, SigLIP \citep{zhai2023siglip}; thumbnails resized without cropping) and text encoders (BanglaBERT \citep{bhattacharjee2022banglabert} and BGE-M3 \citep{chen2024bgem3}; transcripts embedded in 512-token windows and averaged), alone and concatenated. A variant adds title--transcript \emph{gap features} $|u-v|$, $u \odot v$ and $\cos(u,v)$ for title and transcript embeddings $u, v$, which let a linear model see a mismatch between promise and content.
 
 \paragraph{Tasks and predictors}
-Each LLM answers two separate requests: the \textbf{direct} question, with the definition and both checks summarised, and the ten \textbf{rubric} questions. We derive four predictors: \emph{direct} (probability $\ge 0.5$); \emph{direct, tuned} (cutoff maximising macro-F1 on training data); \emph{any feature} (the rubric's literal rule: any deception feature $\ge 0.5$); and the \emph{rubric classifier}, $P(\text{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^\top\mathbf{x})$ on the ten probabilities, with the L2 strength chosen by channel-grouped inner cross-validation. It has eleven parameters, and its standardised coefficients are comparable across features and models.
+Each LLM answers two separate requests: the \textbf{direct} question, with the definition and both checks summarized, and the ten \textbf{rubric} questions. We derive four predictors: \emph{direct} (probability $\ge 0.5$); \emph{direct, tuned} (cutoff maximizing macro-F1 on training data); \emph{any feature} (the rubric's literal rule: any deception feature $\ge 0.5$); and the \emph{rubric classifier}, $P(\text{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^\top\mathbf{x})$ on the ten probabilities, with the L2 strength chosen by channel-grouped inner cross-validation. It has eleven parameters, and its standardized coefficients are comparable across features and models.
 
 \paragraph{Protocol}
-Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cross-validation over all 5,000 videos: trained predictors are fitted on four folds and predict the fifth. For the comparison across model families, every model is trained on the same 250 videos from folds 1--4 (stratified by label) and tested on fold 5; generative models were run only on these videos. A refusal, content-filter block or unparseable reply counts as wrong, because failures are not random (five of six videos blocked by Gemini Decision 2 are religious). The headline metric is macro-F1 against the majority label; we also report AUC and expected calibration error (ECE, ten bins; \citealp{guo2017calibration}). Videos of a channel are not independent, so 95\% intervals come from a bootstrap over channels \citep{field2007bootstrap} with 1,000 replicates, paired for differences.
+Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cross-validation over all 5,000 videos: trained predictors are fitted on four folds and predict the fifth. For the comparison across model families, every model is trained on the same 250 videos from folds 1--4 (stratified by label) and tested on fold 5; generative models were run only on these videos. A refusal, content-filter block or unparseable reply counts as wrong, because failures are not random (five of six videos blocked by Gemini Decision 2 are religious). The headline metric is macro-F1 against the majority label; we also report AUC and expected calibration error (ECE, ten bins; \citealp{guo2017calibration}). ECE and correlations with the vote share are computed on answered videos only, since a substituted probability is not the model's. Videos of a channel are not independent, so 95\% intervals come from a bootstrap over channels \citep{field2007bootstrap} with 1,000 replicates (300 for the coefficient intervals of \cref{sec:analysis}), paired for differences.
 
 %% ===========================================================================
 \section{Results}
@@ -181,10 +188,10 @@ Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cro
 \cmidrule(lr){2-5}\cmidrule(lr){9-9}
 Model & Direct & Direct, tuned & Any feature & Rubric classifier & AUC & ECE & $\Delta$ vs.\ tuned & macro-F1 \\
 \midrule
-Gemini Decision 2 & 0.746 {\scriptsize[.709, .776]} & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750, .818]} & 0.842 $\to$ 0.870 & 0.075 $\to$ 0.021 & +0.034 {\scriptsize[.023, .044]} & 0.844 \\
+Gemini Decision 2 & 0.746 {\scriptsize[.709, .776]} & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750, .818]} & 0.842 $\to$ 0.870 & 0.076 $\to$ 0.023 & +0.034 {\scriptsize[.023, .044]} & 0.844 \\
 Microsoft Decision 1.1 & 0.743 {\scriptsize[.715, .767]} & 0.761 & 0.654 & \textbf{0.783} {\scriptsize[.753, .812]} & 0.848 $\to$ 0.868 & 0.122 $\to$ 0.015 & +0.022 {\scriptsize[.006, .038]} & 0.841 \\
 Liquid d1.3 & 0.612 {\scriptsize[.559, .671]} & 0.739 & 0.697 & \textbf{0.780} {\scriptsize[.750, .808]} & 0.826 $\to$ 0.867 & 0.220 $\to$ 0.015 & +0.041 {\scriptsize[.025, .057]} & 0.835 \\
-GPT-6 Luna Decisions & 0.737 {\scriptsize[.706, .764]} & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737, .799]} & 0.823 $\to$ 0.853 & 0.108 $\to$ 0.019 & +0.024 {\scriptsize[.011, .038]} & 0.826 \\
+GPT-6 Luna Decisions & 0.737 {\scriptsize[.706, .764]} & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737, .799]} & 0.823 $\to$ 0.853 & 0.109 $\to$ 0.019 & +0.024 {\scriptsize[.011, .038]} & 0.826 \\
 Jev 1.16 & 0.721 {\scriptsize[.685, .751]} & 0.740 & 0.619 & \textbf{0.757} {\scriptsize[.725, .787]} & 0.815 $\to$ 0.845 & 0.064 $\to$ 0.018 & +0.017 {\scriptsize[.000, .034]} & 0.818 \\
 Perplexity decider 1.2 & 0.582 {\scriptsize[.532, .631]} & 0.749 & 0.691 & \textbf{0.751} {\scriptsize[.718, .782]} & 0.835 $\to$ 0.840 & 0.255 $\to$ 0.035 & +0.002 {\scriptsize[$-$.012, .018]} & 0.804 \\
 \midrule
@@ -194,7 +201,7 @@ Perplexity decider 1.2 & 0.582 {\scriptsize[.532, .631]} & 0.749 & 0.691 & \text
 \end{table*}
 
 \paragraph{The rubric classifier beats asking directly}
-For every decision model the rubric classifier has the highest macro-F1 (\cref{tab:decision}), 0.032 to 0.168 above the direct question, with all six paired intervals excluding zero. Part of the direct question's deficit is a misplaced cutoff: at 0.5, Liquid d1.3 and Perplexity decider 1.2 call only 21.3\% and 18.1\% of videos clickbait against 53.0\% in the labels. Tuning the cutoff closes most of that gap, but the rubric classifier still leads by 0.017--0.041 for five models (intervals excluding zero for four) and ties for Perplexity decider 1.2. It also ranks better (higher AUC for all six) and is close to calibrated (ECE 0.015--0.035, against 0.064--0.255 for the direct probability), so its probabilities can be thresholded for a chosen precision. The rubric's literal rule is the weakest predictor for four models: each model says yes to at least one of eight questions too often, calling 56--85\% of videos clickbait. The features are informative, but their 0.5 points are not where people draw the line.
+For every decision model the rubric classifier has the highest macro-F1 (\cref{tab:decision}), 0.032 to 0.168 above the direct question, with all six paired intervals excluding zero. Part of the direct question's deficit is a misplaced cutoff: at 0.5, Liquid d1.3 and Perplexity decider 1.2 call only 21.3\% and 18.1\% of videos clickbait against 53.0\% in the labels. Tuning the cutoff closes most of that gap, but the rubric classifier still leads by 0.017--0.041 for five models (intervals excluding zero for four) and ties for Perplexity decider 1.2. It also ranks better (higher AUC for all six) and is close to calibrated (ECE 0.015--0.035, against 0.064--0.255 for the direct probability), so its probabilities can be thresholded for a chosen precision. The rubric's literal rule is the weakest predictor for four models: each model says yes to at least one of eight questions too often, calling 56--85\% of videos clickbait. The features carry information; what fails is the 0.5 cutoff applied to each of them.
 
 \paragraph{Against the human reference}
 On the 10,980 leave-one-labeler-out pairs, a single labeler reaches macro-F1 0.816 against the agreeing other two. Five rubric classifiers score higher (up to 0.844, Gemini Decision 2) and the sixth scores 0.804, while every direct question scores 0.630--0.800. A rubric classifier is trained to predict the majority, whereas a held-out labeler is one person with one threshold, so this shows that the best classifiers agree with a two-labeler consensus about as often as a third labeler does, not that they judge clickbait better than people.
@@ -203,7 +210,7 @@ On the 10,980 leave-one-labeler-out pairs, a single labeler reaches macro-F1 0.8
 \Cref{tab:fold5} compares all twelve LLMs on fold 5, with every rubric classifier trained on the same 250 videos. The best predictor is again the rubric classifier on Gemini Decision 2 (0.801), followed by the rubric classifier on the generative GPT-6 Luna (0.789); their intervals overlap widely, so on 997 videos we cannot separate the best decision and generative models. Direct questions to generative models score 0.688--0.753 (0.732--0.761 with a tuned cutoff), in the same range as decision models (0.722--0.766 tuned). On the 2,141 leave-one-out pairs in fold 5, a single labeler reaches 0.801, and nine of the twelve rubric classifiers score higher (up to 0.864).
 
 \paragraph{The rubric helps when answers are graded}
-The rubric classifier beats the tuned direct question for five decision models and four generative ones, with paired intervals excluding zero for GPT-6 Luna (+0.035), Gemini 3.1 Flash-Lite (+0.029), and four decision models. It \emph{loses} for Gemini 3.1 Pro ($-0.027$, interval spanning zero) and clearly for Qwen3-VL ($-0.087$ [$-0.131$, $-0.043$]). The difference lies in how the models answer. Decision models return a probability with about 100 distinct values; generative models write a number, and Gemini 3.1 Pro, Qwen3-VL and Gemma 4 write exactly 0 or 100 for 76--90\% of rubric questions (\cref{tab:fold5}). A yes/no answer gives the classifier little to weigh, and 72\% of Qwen3-VL's rubric answers are exact zeros. The two generative models with graded answers, GPT-6 Luna and Claude Haiku 5.5, gain the most.
+The rubric classifier beats the tuned direct question for five decision models and four generative ones, with paired intervals excluding zero for GPT-6 Luna (+0.035), Gemini 3.1 Flash-Lite (+0.029), and four decision models. It \emph{loses} for Gemini 3.1 Pro ($-0.027$, interval spanning zero) and clearly for Qwen3-VL ($-0.087$ [$-0.131$, $-0.043$]). The models differ in how they answer. Decision models return a probability with about 100 distinct values; generative models write a number, and Gemini 3.1 Pro, Qwen3-VL and Gemma 4 write exactly 0 or 100 for 76--90\% of rubric questions (\cref{tab:fold5}). A yes/no answer gives the classifier little to weigh, and 72\% of Qwen3-VL's rubric answers are exact zeros. The two generative models with graded answers, GPT-6 Luna and Claude Haiku 5.5, gain the most.
 
 \paragraph{Same family, two interfaces}
 For the same base family, the decision interface is not uniformly better. GPT-6 Luna Decisions trails generative GPT-6 Luna by 0.027 with both predictors (intervals reaching zero). Gemini Decision 2 matches Gemini 3.1 Pro on the tuned direct question (+0.005) but beats it by 0.067 [0.035, 0.100] with the rubric classifier, at one twentieth of the cost: decision models cost US\$0.34--1.51 per 1,000 videos for both requests, generative models US\$1.71--26.09. Gemini models chose the sample and wrote the labelers' summaries (\cref{sec:dataset}), so their strong showing should be read with that caveat.
@@ -299,50 +306,29 @@ All & 5,000 & 53\% & 60\% & 0.817 & 0.829 & 0.844 \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
-\centering
-\caption{Examples of unanimous videos (titles translated from Bengali). Votes are clickbait votes out of three; ``Direct'' and ``Rubric'' are Gemini Decision 2's direct probability and its rubric-classifier probability; the three features with the highest answer probability are listed.\pitodo{native-speaker check of the translations}}
-\label{tab:examples}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}cccl@{}}
-\toprule
-Title (translated) & Votes & Direct & Rubric & Highest rubric answers \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Rubric classifier corrects the direct question}} \\
-Why is a bowler like Rashid Khan at Bangladesh's practice? (sports) & 0/3 & 0.73 & 0.19 & bait and switch .76, withheld payoff .73 \\
-Halua mohabbat: a natural remedy for weakness and sexual problems, 100\% effective (health) & 3/3 & 0.37 & 0.59 & sensational style .93, promise unmet .58, overhyped .54 \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{All six rubric classifiers wrong}} \\
-Everyone was stunned on hearing the story of the crow and its chick! (religion) & 0/3 & 0.92 & 0.89 & sensational style .95, bait and switch .94, image fake .83 \\
-The mad baba of Vrindavan came to my darbar today to take blessings (religion) & 3/3 & 0.25 & 0.31 & sensational style .93, image fake .43, text misleading .39 \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 %% ===========================================================================
 \section{Analysis}
 \label{sec:analysis}
 
 \paragraph{What the rubric classifier weighs}
-\Cref{fig:coefficients} shows the standardised coefficients for each decision model. Because each model scores the features differently, agreement across six independently built models is the evidence that a pattern belongs to the labels. Three deception features are positive with intervals excluding zero for all six models: \feat{title_overhyped} (0.42--0.76), \feat{thumbnail_text_misleading} (0.32--0.48) and \feat{thumbnail_promise_unmet} (0.28--0.44). Two of the three concern the thumbnail, and text written on it, which an OCR-free or title-only system cannot use, is a strong signal for every model. \feat{title_withheld_payoff} and \feat{thumbnail_image_fake} are positive for five models. \feat{thumbnail_content_absent} and \feat{title_bait_and_switch} add little once the others are known, and \feat{title_false_claim} is negative for three models, which we read as collinearity with \feat{title_overhyped} rather than as labelers rewarding false claims. \feat{satire_or_comedy} is negative for five models, as the guidelines intend. \feat{sensational_style} is positive for all six (0.23--0.62) although the guidelines say style alone is not clickbait; but removing it changes macro-F1 by at most 0.003 for any model, so style carries information already present in the deception features.
+\Cref{fig:coefficients} shows the standardized coefficients for each decision model. Each model scores the features in its own way, so a pattern that holds for all six is more likely to come from the labels than from one model. Three deception features are positive with intervals excluding zero for all six models: \feat{title_overhyped} (0.42--0.76), \feat{thumbnail_text_misleading} (0.32--0.48) and \feat{thumbnail_promise_unmet} (0.28--0.44). Two of the three concern the thumbnail, and text written on it, which an OCR-free or title-only system cannot use, is a strong signal for every model. \feat{title_withheld_payoff} and \feat{thumbnail_image_fake} are positive for five models. \feat{thumbnail_content_absent} and \feat{title_bait_and_switch} add little once the others are known, and \feat{title_false_claim} is negative for three models, which we read as collinearity with \feat{title_overhyped} rather than as labelers rewarding false claims. \feat{satire_or_comedy} is negative for five models, as the guidelines intend. \feat{sensational_style} is positive for all six (0.23--0.62) although the guidelines say style alone is not clickbait; but removing it changes macro-F1 by at most 0.003 for any model, so style carries information already present in the deception features.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/coefficients.pdf}
-\caption{Standardised rubric-classifier coefficients (log-odds per standard deviation of the answer probability), fitted on all videos for each decision model. Red pushes towards clickbait, blue away from it; faded cells have a 95\% channel-bootstrap interval that includes zero.}
+\caption{Standardized rubric-classifier coefficients (log-odds per standard deviation of the answer probability), fitted on all videos for each decision model. Red pushes towards clickbait, blue away from it; faded cells have a 95\% channel-bootstrap interval that includes zero.}
 \label{fig:coefficients}
 \end{figure}
 
 \paragraph{Where models and people struggle}
-\Cref{tab:category} breaks the leave-one-labeler-out comparison down by content category and format. Across all 15 categories, the categories where a held-out labeler most often disagrees with the other two are also the ones where the rubric classifiers do (Spearman $\rho = 0.87$ between human and mean model agreement, $p < 10^{-4}$). Religious sermons (\emph{waz}) are the hardest large category for both: they are the least often unanimous (52\%), and their titles routinely promise dramatic stories that the sermon may or may not tell. Entertainment is the one large category where the models fall clearly below a single labeler (0.767 against 0.806). Shorts are easier than long-form videos for both people and models, mainly because few of them are clickbait (16\%).
-
+\Cref{tab:category} breaks the leave-one-labeler-out comparison down by content category and format. Across all 15 categories, the categories where a held-out labeler most often disagrees with the other two are also the ones where the rubric classifiers do (Spearman $\rho = 0.87$ between human and mean model agreement, $p < 10^{-4}$). Religious sermons (\emph{waz}) are the hardest large category for both: they are the least often unanimous (52\%), and their titles often promise a dramatic story, which some sermons tell and others do not. Entertainment is the one large category where the models fall clearly below a single labeler (0.767 against 0.806). Shorts are easier than long-form videos for both people and models, mainly because few of them are clickbait (16\%).
 
 \paragraph{What the rubric changes}
-On the 2,990 unanimous videos, the Gemini Decision 2 rubric classifier corrects 196 errors of the tuned direct question (96 clickbait, 100 not clickbait) and introduces 74. \Cref{tab:examples} shows typical cases. When the rubric rescues a not-clickbait video, the model has usually said yes to low-weight features such as \feat{title_bait_and_switch} or \feat{thumbnail_image_fake} (mean probability 0.44 and 0.68) but not to \feat{title_overhyped} (0.22); its direct answer reacted to the same signals without weighing them. When it rescues a clickbait video, \feat{title_overhyped} (0.65) and \feat{sensational_style} (0.82) are high. Seventy unanimous videos are missed by all six classifiers. In 39 of them, every model calls a video clickbait that all three labelers did not, typically a sermon or entertainment video whose dramatic title the content does deliver; in the other 31, all three labelers found clickbait that no classifier flagged.
+On the 2,990 unanimous videos, the Gemini Decision 2 rubric classifier corrects 196 errors of the tuned direct question (96 clickbait, 100 not clickbait) and introduces 74; the middle video of \cref{fig:examples} is one of the corrections. When the rubric rescues a not-clickbait video, the model has usually said yes to low-weight features such as \feat{title_bait_and_switch} or \feat{thumbnail_image_fake} (mean probability 0.44 and 0.68) but not to \feat{title_overhyped} (0.22); its direct answer reacted to the same signals without weighing them. When it rescues a clickbait video, \feat{title_overhyped} (0.65) and \feat{sensational_style} (0.82) are high. Seventy unanimous videos are missed by all six classifiers. In 39 of them, every model calls a video clickbait that all three labelers did not, typically a sermon or entertainment video whose dramatic title the content does deliver; in the other 31, all three labelers found clickbait that no classifier flagged.
 
 \paragraph{Training data}
-With 100 training videos the rubric classifier already reaches 0.724--0.780 macro-F1, and with 250 it is within 0.01 of training on about 4,000 videos for every decision model. Eleven parameters need few examples, which justifies the 250-video protocol of \cref{tab:fold5}.
+With 100 training videos the rubric classifier already reaches 0.724--0.780 macro-F1, and with 250 it is within 0.01 of training on about 4,000 videos for every decision model. A model with eleven parameters needs few examples, which is why \cref{tab:fold5} trains on 250 videos.
 
 \paragraph{Unanimous and split videos}
 The rubric classifiers are right on 84.8--89.2\% of unanimous videos but on only 59.2--63.3\% of the 2,010 videos with a 2--1 split; there, one of three people already disagrees with the reference. Their probabilities track the strength of consensus (Spearman's $\rho$ with the vote share 0.66--0.72, against 0.62--0.67 for the direct probability). We recommend that work on \dataset{} report both slices.
@@ -358,7 +344,7 @@ Agreement is moderate, and much of the disagreement is a difference of threshold
 Requiring Bengali auto-captions excludes videos with little speech, and captions contain recognition errors. Models do not see the video's visual track. The rubric questions are in English; Bengali prompts were not tested. Each model was run once with fixed prompts in December 2026, and hosted models change without notice. The coefficients describe how model-scored, correlated features relate to the labels, not how labelers reasoned.
 
 \paragraph{Ethics}
-Labelers are identified only by anonymous codes.\pitodo{recruitment, pay, ethics review, consent} Titles, thumbnails and captions belong to their creators and are included for non-commercial research. A clickbait label judges one video's packaging, not a creator, and we discourage using the data to rank or sanction channels.
+Labelers are identified only by anonymous codes.\pitodo{recruitment, pay, ethics review, consent} Titles, thumbnails and captions belong to their creators and are included for non-commercial research. The three thumbnails in \cref{fig:examples} were chosen from non-sensitive categories (travel, sports, a holiday vlog) to illustrate the task, and we do not name their channels. A clickbait label judges one video's packaging, not a creator, and we discourage using the data to rank or sanction channels.
 
 %% ===========================================================================
 \section{Conclusion}

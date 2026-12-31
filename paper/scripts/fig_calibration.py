@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 from style import MARKERS, MODELS, NAMES, ROOT, RES, SERIES, TEXT2, save, setup
 
 setup()
-P = pd.read_csv(RES / "decisions_predictions.csv", usecols=["video_id", "model", "method", "p_clickbait"])
-P = P[P.method.isin(["direct", "rubric_lr"])]
+P = pd.read_csv(RES / "decisions_predictions.csv", usecols=["video_id", "model", "method", "p_clickbait", "answered"])
+P = P[P.method.isin(["direct", "rubric_lr"]) & (P.answered == 1)]   # failure-policy substitutes are not predictions
 y = pd.read_csv(ROOT / "data/labeled/labeled_3x_2026-12-30.csv", usecols=["video_id", "label"]).set_index("video_id").label
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3), sharey=True)
 for ax, (meth, title) in zip(axes, [("direct", "(a) Direct question"), ("rubric_lr", "(b) Rubric classifier")]):
