@@ -22,6 +22,12 @@
 \input{macros}
 
 
+% Footer: the template prints "Preprint submitted to Elsevier"; the venue is not decided yet.
+\ExplSyntaxOn
+\cs_set:Npn \__first_footerline:
+  { \group_begin: \small \sffamily \__short_authors: :~ { \rmfamily \itshape Preprint } \group_end: }
+\ExplSyntaxOff
+
 \begin{document}
 
 \shorttitle{BanglaYouTubeBait: Bengali YouTube clickbait}
