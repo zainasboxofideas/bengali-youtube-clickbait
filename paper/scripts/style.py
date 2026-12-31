@@ -26,8 +26,11 @@ FEATS = ["thumbnail_content_absent", "thumbnail_promise_unmet", "thumbnail_image
 
 
 def setup():
+    from matplotlib import font_manager
+    for f in (Path(__file__).parent / "fonts").glob("*.ttf"):   # Liberation Sans, SIL Open Font License
+        font_manager.fontManager.addfont(str(f))
     mpl.rcParams.update({
-        "font.family": "Ubuntu Sans", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
+        "font.family": "Liberation Sans", "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
         "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2,
         "text.color": TEXT, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
         "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,

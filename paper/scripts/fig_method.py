@@ -10,10 +10,10 @@ from PIL import Image
 from style import ROOT, TEXT, TEXT2, save, setup
 
 setup()
-plt.rcParams.update({"font.family": "Ubuntu Sans", "font.size": 7})
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7})
 BLUE, RED, GRAY = "#1f6fd1", "#d93a3b", "#8c8c8c"
 FILL = {"in": "#f4f6f9", "thumb": "#eaf2fc", "title": "#fdecec", "ctx": "#f2f2f2", "out": "#ffffff"}
-MONO = "Ubuntu Sans Mono"
+MONO = "DejaVu Sans Mono"
 
 fig = plt.figure(figsize=(7.0, 3.05))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 70); ax.set_ylim(0, 30.5); ax.set_axis_off()

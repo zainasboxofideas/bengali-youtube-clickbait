@@ -1,18 +1,16 @@
 %% main.tex -- Bengali YouTube clickbait dataset and benchmark (arXiv preprint version)
-%% Elsevier elsarticle, two-column final-article layout (5p). For journal submission switch to
-%% \documentclass[review,authoryear]{elsarticle} and restore the highlights (see main_long_draft.tex).
+%% Elsevier CAS single-column template (els-cas-templates, CTAN), as used by IP&M, ESWA and KBS.
 %% Red text = placeholder (see macros.tex and NOTES_FOR_PI.md).
-\documentclass[5p,authoryear]{elsarticle}
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage[authoryear,longnamesfirst]{natbib}
 
-\usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\hypersetup{hidelinks}
 \usepackage{array}
 \urlstyle{tt}
 \makeatletter\g@addto@macro{\UrlBreaks}{\do\_}\makeatother
@@ -20,20 +18,18 @@
 \usepackage{enumitem}
 \setlist{nosep,leftmargin=*}
 \input{macros}
-\setlength{\emergencystretch}{2em}
-\tolerance=800
 
-\journal{arXiv}
 
 \begin{document}
 
-\begin{frontmatter}
+\shorttitle{Promise versus delivery: Bengali YouTube clickbait}
+\shortauthors{M. Zaina}
 
-\title{Promise versus delivery: a multimodal Bengali YouTube clickbait dataset and a rubric-based benchmark of decision models and multimodal LLMs}
+\title[mode=title]{Promise versus delivery: a multimodal Bengali YouTube clickbait dataset and a rubric-based benchmark of decision models and multimodal LLMs}
 
-\author[aff1]{Maryam Zaina\corref{cor1}}
+\author[aff1]{Maryam Zaina}\cormark[1]
 \ead{corresponding.author@example.org}% PI: replace
-\cortext[cor1]{Corresponding author.}
+\cortext[1]{Corresponding author.}
 \affiliation[aff1]{organization={Affiliation (to be added)},
             country={Country}}
 
@@ -41,11 +37,11 @@
 Clickbait is content whose title or thumbnail is built to attract clicks by hiding, exaggerating or misrepresenting what it delivers. Whether a YouTube video is clickbait therefore depends on its content, yet existing Bengali clickbait datasets are annotated from the title and thumbnail alone. We present \dataset{}, to our knowledge the first Bengali YouTube clickbait dataset labeled with the title, thumbnail and transcript all available: 5,000 videos from 344 channels, each judged independently by three labelers (15,000 labels). On it we conduct the first evaluation of decision models for Bengali clickbait detection. Decision models are a recent class of LLM services, now offered by Google, OpenAI, Microsoft and others, that answer a yes/no question with a probability instead of free text, as automated moderation requires. We encode the labelers' guidelines as ten yes/no questions comparing the thumbnail and title with the content, and train an eleven-parameter logistic regression on a model's answers, the \emph{rubric classifier}. In channel-grouped five-fold cross-validation it outperforms direct prompting for all six decision models and yields well-calibrated probabilities (expected calibration error at most 0.035). The best, on Gemini Decision 2, reaches macro-F1 0.787 and agrees with a two-labeler consensus at least as often as the third labeler does. Six generative multimodal LLMs reach comparable accuracy at higher cost, and supervised baselines on pretrained image and text features remain 0.036 macro-F1 below the best rubric classifier. Across all models, overhyped titles, misleading thumbnail text and unmet thumbnail promises are the strongest signals of clickbait. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
 \end{abstract}
 
-\begin{keyword}
+\begin{keywords}
 Clickbait detection \sep Bengali \sep Multimodal dataset \sep YouTube \sep Annotation disagreement \sep Decision models \sep Multimodal LLMs
-\end{keyword}
+\end{keywords}
 
-\end{frontmatter}
+\maketitle
 
 %% ===========================================================================
 \section{Introduction}
@@ -95,7 +91,7 @@ LLMs serve as annotators \citep{gilardi2023chatgpt,jo2026harmful} and judges \ci
 \label{tab:datasets}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{1.55cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
 \toprule
 Dataset & Items & Annotators saw & Agreement \\
 \midrule
@@ -123,14 +119,14 @@ Clickbait is rare in an even sample of Bengali channels (7.1\% of 7,721 initial 
 Labelers received a bilingual rubric with the definition above, four kinds of title clickbait (false claim; withheld payoff; exaggeration; bait-and-switch), three thumbnail checks, features that are not clickbait on their own (urgency words, capitals, emoji, arrows, shocked faces, light hype), guidance on satire, worked examples and a tie rule (no clear gap means not clickbait). A web tool showed one video at a time: the full-size thumbnail, the title, a Bengali summary of the transcript written by Gemini 2.5 Flash from the transcript alone, the full transcript on request and a link to the video. Labels were binary, final and given without AI tools. Twenty-five labelers \pitodo{recruitment and pay} gave 69--2,100 labels each (median 500; median 18.6\,s per label); each video went to exactly three different labelers in a fixed random order.
 
 \paragraph{Agreement}
-Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbait votes (\cref{fig:labels}a): 59.8\% are unanimous and 53.0\% have a clickbait majority. Krippendorff's $\alpha$, which corrects agreement for chance (0 is chance, 1 is perfect), is 0.463, moderate for a subjective task; Fleiss' $\kappa$ is the same to three decimals. To give models a human score to beat, we take each label in turn and compare it with the other two labels of the same video, keeping the 10,980 cases where those two agree. A single labeler matches them 81.7\% of the time (macro-F1 0.816, see \cref{sec:method}); we call this the \emph{human reference} and score models on the same cases. Labelers differ mainly in how strict they are. Their clickbait rates range from 30\% to 70\%, and \cref{fig:labels}b shows that labelers who catch more clickbait also flag more videos wrongly, as expected when people apply one definition with different thresholds; none labels at random. We therefore treat 2--1 videos as borderline rather than mislabeled.
+Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbait votes: 59.8\% are unanimous and 53.0\% have a clickbait majority. Krippendorff's $\alpha$, which corrects agreement for chance (0 is chance, 1 is perfect), is 0.463, moderate for a subjective task; Fleiss' $\kappa$ is the same to three decimals. To give models a human score to beat, we take each label in turn and compare it with the other two labels of the same video, keeping the 10,980 cases where those two agree. A single labeler matches them 81.7\% of the time (macro-F1 0.816, see \cref{sec:method}); we call this the \emph{human reference} and score models on the same cases. Labelers differ mainly in how strict they are. Their clickbait rates range from 30\% to 70\%, and \cref{fig:labels} shows that labelers who catch more clickbait also flag more videos wrongly, as expected when people apply one definition with different thresholds; none labels at random. We therefore treat 2--1 videos as borderline rather than mislabeled.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/labels.pdf}
-\caption{Human labels. (a) Videos by number of the three labelers who said clickbait; color runs from unanimous not-clickbait (blue) to unanimous clickbait (red). (b) One dot per labeler. The vertical axis is the share of clickbait videos the labeler called clickbait; the horizontal axis is the share of non-clickbait videos they called clickbait. Since the true class of a video is unknown, both are estimated from all 15,000 labels with the Dawid--Skene model described below. Strict labelers sit lower left and lenient ones upper right; dot size shows the number of labels.}
+\includegraphics[width=0.55\textwidth]{figures/labels.pdf}
+\caption{How strict each labeler was; one dot per labeler. The vertical axis is the share of clickbait videos the labeler called clickbait; the horizontal axis is the share of non-clickbait videos they called clickbait. Since the true class of a video is unknown, both are estimated from all 15,000 labels with the Dawid--Skene model described below. Strict labelers sit lower left and lenient ones upper right; dot size shows the number of labels.}
 \label{fig:labels}
-\end{figure*}
+\end{figure}
 
 \paragraph{Dawid--Skene aggregation}
 Majority vote treats labelers as equally reliable. The Dawid--Skene model \citep{dawid1979maximum} instead estimates how often each labeler flags clickbait correctly and how often wrongly, and weighs their votes accordingly. Each video $i$ has a latent class $z_i \in \{0,1\}$ with prevalence $\prev = P(z_i{=}1)$, and labeler $j$ has a sensitivity $\sens_j = P(y_{ij}{=}1 \mid z_i{=}1)$, the chance of calling a clickbait video clickbait, and a specificity $\spec_j = P(y_{ij}{=}0 \mid z_i{=}0)$, the chance of calling a non-clickbait video not clickbait; labels are independent given the class. For the three labelers $\mathcal{J}_i$ of video $i$, let
@@ -183,19 +179,19 @@ Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cro
 \caption{Decision models on all 5,000 videos: each fold is predicted by predictors trained on the other four. Columns are the four predictors of \cref{sec:method}, scored by macro-F1 against the majority label (higher is better; 95\% intervals in brackets; failed requests count as wrong). AUC (higher is better) and ECE (calibration error, lower is better) are shown as direct question $\to$ rubric classifier. $\Delta$: rubric classifier minus tuned direct question. Last column: the rubric classifier on the human-reference cases, where a single labeler scores 0.816. Bold: best predictor per model.}
 \label{tab:decision}
 \footnotesize
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
 & \multicolumn{4}{c}{Macro-F1} & & & & Human ref. \\
 \cmidrule(lr){2-5}\cmidrule(lr){9-9}
-Model & Direct & Direct, tuned & Any feature & Rubric classifier & AUC & ECE & $\Delta$ vs.\ tuned & macro-F1 \\
+Model & Direct & \shortstack{Direct,\\tuned} & \shortstack{Any\\feature} & \shortstack{Rubric\\classifier} & AUC & ECE & \shortstack{$\Delta$ vs.\\tuned} & macro-F1 \\
 \midrule
-Gemini Decision 2 & 0.746 {\scriptsize[.709, .776]} & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750, .818]} & 0.842 $\to$ 0.870 & 0.076 $\to$ 0.023 & +0.034 {\scriptsize[.023, .044]} & 0.844 \\
-Microsoft Decision 1.1 & 0.743 {\scriptsize[.715, .767]} & 0.761 & 0.654 & \textbf{0.783} {\scriptsize[.753, .812]} & 0.848 $\to$ 0.868 & 0.122 $\to$ 0.015 & +0.022 {\scriptsize[.006, .038]} & 0.841 \\
-Liquid d1.3 & 0.612 {\scriptsize[.559, .671]} & 0.739 & 0.697 & \textbf{0.780} {\scriptsize[.750, .808]} & 0.826 $\to$ 0.867 & 0.220 $\to$ 0.015 & +0.041 {\scriptsize[.025, .057]} & 0.835 \\
-GPT-6 Luna Decisions & 0.737 {\scriptsize[.706, .764]} & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737, .799]} & 0.823 $\to$ 0.853 & 0.109 $\to$ 0.019 & +0.024 {\scriptsize[.011, .038]} & 0.826 \\
-Jev 1.16 & 0.721 {\scriptsize[.685, .751]} & 0.740 & 0.619 & \textbf{0.757} {\scriptsize[.725, .787]} & 0.815 $\to$ 0.845 & 0.064 $\to$ 0.018 & +0.017 {\scriptsize[.000, .034]} & 0.818 \\
-Perplexity decider 1.2 & 0.582 {\scriptsize[.532, .631]} & 0.749 & 0.691 & \textbf{0.751} {\scriptsize[.718, .782]} & 0.835 $\to$ 0.840 & 0.255 $\to$ 0.035 & +0.002 {\scriptsize[$-$.012, .018]} & 0.804 \\
+Gemini Decision 2 & 0.746 {\scriptsize[.709,.776]} & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750,.818]} & 0.842$\to$0.870 & 0.076$\to$0.023 & +0.034 {\scriptsize[.023,.044]} & 0.844 \\
+Microsoft Decision 1.1 & 0.743 {\scriptsize[.715,.767]} & 0.761 & 0.654 & \textbf{0.783} {\scriptsize[.753,.812]} & 0.848$\to$0.868 & 0.122$\to$0.015 & +0.022 {\scriptsize[.006,.038]} & 0.841 \\
+Liquid d1.3 & 0.612 {\scriptsize[.559,.671]} & 0.739 & 0.697 & \textbf{0.780} {\scriptsize[.750,.808]} & 0.826$\to$0.867 & 0.220$\to$0.015 & +0.041 {\scriptsize[.025,.057]} & 0.835 \\
+GPT-6 Luna Decisions & 0.737 {\scriptsize[.706,.764]} & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737,.799]} & 0.823$\to$0.853 & 0.109$\to$0.019 & +0.024 {\scriptsize[.011,.038]} & 0.826 \\
+Jev 1.16 & 0.721 {\scriptsize[.685,.751]} & 0.740 & 0.619 & \textbf{0.757} {\scriptsize[.725,.787]} & 0.815$\to$0.845 & 0.064$\to$0.018 & +0.017 {\scriptsize[.000,.034]} & 0.818 \\
+Perplexity decider 1.2 & 0.582 {\scriptsize[.532,.631]} & 0.749 & 0.691 & \textbf{0.751} {\scriptsize[.718,.782]} & 0.835$\to$0.840 & 0.255$\to$0.035 & +0.002 {\scriptsize[$-$.012,.018]} & 0.804 \\
 \midrule
 \multicolumn{8}{@{}l}{Human reference: one labeler against the agreeing other two (10,980 cases)} & 0.816 \\
 \bottomrule
@@ -208,8 +204,15 @@ For every decision model the rubric classifier has the highest macro-F1 (\cref{t
 \paragraph{Against the human reference}
 On the 10,980 human-reference cases, a single labeler reaches macro-F1 0.816 against the agreeing other two. Five rubric classifiers score higher (up to 0.844, Gemini Decision 2) and the sixth scores 0.804, while every direct question scores 0.630--0.800. A rubric classifier is trained to predict the majority, whereas a held-out labeler is one person with one threshold, so this shows that the best classifiers agree with a two-labeler consensus about as often as a third labeler does, not that they judge clickbait better than people.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/benchmark.pdf}
+\caption{Macro-F1 of all twelve LLMs on the test fold (997 videos), asked directly with a tuned cutoff (light) and through the rubric classifier (dark, with 95\% intervals); both are trained on the same 250 videos. The dashed line is the best supervised baseline without an LLM (\cref{tab:supervised}). The axis starts at 0.5, the macro-F1 of random guessing.}
+\label{fig:benchmark}
+\end{figure}
+
 \paragraph{All models on the test fold}
-\Cref{tab:fold5} compares all twelve LLMs on fold 5, with every rubric classifier trained on the same 250 videos. The best predictor is again the rubric classifier on Gemini Decision 2 (0.801), followed by the rubric classifier on the generative GPT-6 Luna (0.789); their intervals overlap widely, so on 997 videos we cannot separate the best decision and generative models. Direct questions to generative models score 0.688--0.753 (0.732--0.761 with a tuned cutoff), in the same range as decision models (0.722--0.766 tuned). On the 2,141 human-reference cases in fold 5, a single labeler reaches 0.801, and nine of the twelve rubric classifiers score higher (up to 0.864).
+\Cref{fig:benchmark} and \cref{tab:fold5} compare all twelve LLMs on fold 5, with every rubric classifier trained on the same 250 videos. The best predictor is again the rubric classifier on Gemini Decision 2 (0.801), followed by the rubric classifier on the generative GPT-6 Luna (0.789); their intervals overlap widely, so on 997 videos we cannot separate the best decision and generative models. Direct questions to generative models score 0.688--0.753 (0.732--0.761 with a tuned cutoff), in the same range as decision models (0.722--0.766 tuned). On the 2,141 human-reference cases in fold 5, a single labeler reaches 0.801, and nine of the twelve rubric classifiers score higher (up to 0.864).
 
 \paragraph{The rubric helps when answers are graded}
 The rubric classifier beats the tuned direct question for five decision models and four generative ones, with the interval of the difference excluding zero for GPT-6 Luna (+0.035), Gemini 3.1 Flash-Lite (+0.029), and four decision models. It \emph{loses} for Gemini 3.1 Pro ($-0.027$, interval spanning zero) and clearly for Qwen3-VL ($-0.087$ [$-0.131$, $-0.043$]). The models differ in how they answer. Decision models return a probability with about 100 distinct values; generative models write a number, and Gemini 3.1 Pro, Qwen3-VL and Gemma 4 write exactly 0 or 100 for 76--90\% of rubric questions (\cref{tab:fold5}). A yes/no answer gives the classifier little to weigh, and 72\% of Qwen3-VL's rubric answers are exact zeros. The two generative models with graded answers, GPT-6 Luna and Claude Haiku 5.5, gain the most.
@@ -227,7 +230,7 @@ For the same base family, the decision interface is not uniformly better. GPT-6 
 \toprule
 & & & \multicolumn{3}{c}{Macro-F1} & \multicolumn{2}{c}{Rubric classifier} & & \\
 \cmidrule(lr){4-6}\cmidrule(lr){7-8}
-Type & Model & Coverage & Direct & Direct, tuned & Rubric classifier & AUC & ECE & 0/1 answers & US\$/1k \\
+Type & Model & Coverage & Direct & \shortstack{Direct,\\tuned} & \shortstack{Rubric\\classifier} & AUC & ECE & \shortstack{0/1\\answers} & US\$/1k \\
 \midrule
 \multirow{6}{*}{Decision}
  & Gemini Decision 2 & 99.9\% & \textbf{0.751} & \textbf{0.766} & \textbf{0.801} {\scriptsize[.749, .865]} & \textbf{0.879} & 0.040 & 1\% & 1.31 \\
@@ -318,7 +321,7 @@ All & 5,000 & 53\% & 60\% & 0.817 & 0.829 & 0.844 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/coefficients.pdf}
+\includegraphics[width=0.62\textwidth]{figures/coefficients.pdf}
 \caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
 \label{fig:coefficients}
 \end{figure}
@@ -362,7 +365,7 @@ We thank Braincell1 for their help with the annotation.
 \section*{Declaration of competing interest}
 The authors declare no competing interests.
 
-\bibliographystyle{elsarticle-harv}
+\bibliographystyle{cas-model2-names}
 \bibliography{references}
 
 \end{document}

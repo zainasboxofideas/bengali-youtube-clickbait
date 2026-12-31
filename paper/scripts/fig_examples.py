@@ -14,7 +14,7 @@ from PIL import Image
 from style import FEATS, RES, ROOT, TEXT, TEXT2, save, setup
 
 setup()
-plt.rcParams.update({"font.family": "Ubuntu Sans", "font.size": 7})
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7})
 BLUE, RED, GRAYBAR = "#1f6fd1", "#d93a3b", "#e6e6e6"
 EX = [
     ("X7D53AQmzkk", "Clickbait (3 of 3)",

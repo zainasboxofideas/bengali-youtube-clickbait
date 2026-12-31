@@ -7,7 +7,8 @@ Draft manuscript for a Q1 Elsevier journal (written for *Information Processing 
 
 | Path | What it is |
 |---|---|
-| `main.tex` | The manuscript (`elsarticle`, `[preprint,12pt,authoryear]`, `elsarticle-harv` author-year citations) |
+| `main.tex` | The manuscript (Elsevier CAS single-column template `cas-sc`, author-year citations with `cas-model2-names`) |
+| `cas-sc.cls`, `cas-common.sty`, `cas-model2-names.bst`, `thumbnails/` | Unmodified files from the official `els-cas-templates` package (CTAN) |
 | `macros.tex` | Placeholder macros (`\pending`, `\tbd`, `\pitodo`, `\citeneeded`, all red) and notation |
 | `references.bib` | 54 entries: 53 fetched from doi.org (CrossRef/DataCite) and cross-checked in OpenAlex, plus BGE-M3 from the arXiv API (2026-12-30) |
 | `figures/` | Figures, each produced by the script of the same name in `scripts/` (table below) |
@@ -17,14 +18,14 @@ Draft manuscript for a Q1 Elsevier journal (written for *Information Processing 
 
 ## Building
 
-Two-column Elsevier layout (`elsarticle`, `5p`), compiled with Tectonic 0.17.0 (XeTeX):
+Elsevier CAS single-column layout (`cas-sc`, the template used by IP&M, ESWA and KBS), compiled with Tectonic 0.17.0 (XeTeX):
 
 ```bash
 cd paper
 tectonic -X compile main.tex
 ```
 
-The main text is 7 pages, references 2. Figures use the Ubuntu Sans font; thumbnails in Figure 1 are read from
+The main text is 11 pages, references 2. Figures use Liberation Sans (bundled in `scripts/fonts/`, SIL Open Font License); thumbnails in Figure 1 are read from
 `data/thumbnails/` (on a fresh clone, run `scripts/export_from_hf.py` in the project root to get them from the HF release).
 
 ## Regenerating the figures
@@ -32,15 +33,16 @@ The main text is 7 pages, references 2. Figures use the Ubuntu Sans font; thumbn
 From the project root:
 
 ```bash
-for f in examples labels method coefficients; do ../.venv/bin/python paper/scripts/fig_$f.py; done
+for f in examples labels method benchmark coefficients; do ../.venv/bin/python paper/scripts/fig_$f.py; done
 ```
 
 | Figure in paper | File | Script | Reads |
 |---|---|---|---|
 | 1 | `examples.pdf` | `fig_examples.py` | thumbnails, labels, `bench/results/decisions_predictions.csv` |
-| 2 | `labels.pdf` | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` |
+| 2 | `labels.pdf` (labeler strictness) | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` |
 | 3 | `method.pdf` | `fig_method.py` | one thumbnail (illustration only) |
-| 4 | `coefficients.pdf` | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
+| 4 | `benchmark.pdf` | `fig_benchmark.py` | `bench/results/fold5_metrics.csv`, `bench/results/fusion_metrics.csv` |
+| 5 | `coefficients.pdf` | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
 | not in paper | `direct_vs_rubric.pdf`, `learning_curve.pdf`, `calibration.pdf` | `fig_*.py` | result files (dropped when the paper was shortened) |
 
 Colours are the dataviz skill's reference categorical palette (first six slots), validated with its
