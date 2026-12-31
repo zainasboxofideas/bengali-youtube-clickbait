@@ -37,12 +37,12 @@ head(0.5, 30.0, "Model inputs", 7.2, TEXT2)
 box(0.5, 18.2, 13.5, 10.6, FILL["in"])
 im = Image.open(ROOT / "data/thumbnails/X7D53AQmzkk.jpg").convert("RGB").resize((320, 180))
 ax.imshow(im, extent=(1.3, 13.2, 21.0, 27.7), zorder=3)
-head(1.3, 20.8, "Thumbnail (up to 1280\u00d7720),\nincl. text written on it", 6.3, TEXT, linespacing=1.2)
+head(1.3, 20.8, "Thumbnail, full size,\nincl. text written on it", 6.3, TEXT, linespacing=1.2)
 box(0.5, 13.0, 13.5, 4.3, FILL["in"])
 head(1.3, 16.6, "Title", 7.2); head(1.3, 15.1, "Bengali, as published", 6.3, TEXT2)
 box(0.5, 4.8, 13.5, 7.3, FILL["in"])
 head(1.3, 11.4, "Transcript", 7.2)
-head(1.3, 9.9, "full Bengali auto-captions,\nunpunctuated; median 8.7k\ncharacters (head + tail if\n> 100k)", 6.3, TEXT2,
+head(1.3, 9.9, "full Bengali auto-captions,\nunpunctuated; median\n1,500 words", 6.3, TEXT2,
      linespacing=1.2)
 ax.text(0.5, 3.6, "labelers also had a summary and the\nvideo link; models never see these,\nthe channel or engagement counts", fontsize=6, color=TEXT2, va="top", linespacing=1.2)
 
@@ -53,7 +53,7 @@ head(17.8, 28.1, "Direct question", 7.6)
 head(17.8, 26.6, "\u201cIs this video clickbait?\u201d, with the definition and\nboth checks summarized", 6.3, TEXT2, linespacing=1.2)
 
 box(17.0, 1.0, 27.0, 22.3, "#ffffff")
-head(17.8, 22.6, "Rubric: ten yes/no questions (frozen v1.1)", 7.6)
+head(17.8, 22.6, "Rubric: ten yes/no questions (fixed in advance)", 7.6)
 groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE,
            [("content absent", "people, objects or events missing or minor?"),
             ("promise unmet", "promised outcome not delivered?"),
@@ -98,8 +98,8 @@ box(47.6, 3.6, 21.9, 11.0, "#fbf3f3", ec=RED, lw=0.9)
 head(48.4, 13.9, "Rubric classifier", 7.6)
 ax.text(48.4, 11.6, r"$P(\mathrm{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^{\top}\mathbf{x})$", fontsize=7.2,
         color=TEXT, va="top")
-head(48.4, 9.1, "logistic regression on the ten answer\nprobabilities: 11 parameters, L2 chosen by\n"
-     "channel-grouped inner CV; calibrated,\ninterpretable coefficients", 6.3, TEXT2, linespacing=1.2)
+head(48.4, 9.1, "logistic regression on the ten answer\nprobabilities: 11 parameters, trained\n"
+     "on a few hundred labeled videos;\ncalibrated, interpretable coefficients", 6.3, TEXT2, linespacing=1.2)
 box(47.6, 0.3, 21.9, 2.5, FILL["in"], ls=(0, (3, 2)))
 ax.text(58.55, 1.55, "human majority labels (training folds)", fontsize=6.2, color=TEXT2, ha="center", va="center")
 arrow(58.55, 2.85, 58.55, 3.55, ls="-")
