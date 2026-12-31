@@ -30,14 +30,19 @@ title_overhyped            0.22  0.65
 title_withheld_payoff      0.39  0.44
 
 unanimous videos missed by all 6 rubric classifiers: 70 (39 not clickbait, 31 clickbait)
-category
-religion             22
-entertainment        17
-politics_talkshow    13
-lifestyle_vlog        4
-health                4
-gaming                3
-sports                3
-news                  2
-tech                  1
-business_finance      1
+label  category         
+0      religion             15
+       politics_talkshow    11
+       entertainment         4
+       sports                3
+       lifestyle_vlog        3
+       tech                  1
+       business_finance      1
+       news                  1
+1      entertainment        13
+       religion              7
+       health                4
+       gaming                3
+       politics_talkshow     2
+       lifestyle_vlog        1
+       news                  1

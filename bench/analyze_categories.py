@@ -67,4 +67,4 @@ nright = R.reindex(U.index).eq(U.label, axis=0).sum(axis=1)
 allwrong = U[nright == 0]
 print(f"\nunanimous videos missed by all {len(models)} rubric classifiers: {len(allwrong)} "
       f"({int((allwrong.label == 0).sum())} not clickbait, {int(allwrong.label.sum())} clickbait)")
-print(allwrong.category.value_counts().to_string())
+print(allwrong.groupby("label").category.value_counts().to_string())
