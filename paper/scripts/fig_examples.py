@@ -8,13 +8,13 @@ import textwrap
 
 import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.patches import Circle, FancyBboxPatch
+from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 from PIL import Image
 
-from style import FEATS, RES, ROOT, TEXT, TEXT2, save, setup
+from style import FEATS, GROUPS, QUESTION, RES, ROOT, TEXT, TEXT2, feature_style, save, setup
 
 setup()
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "hatch.linewidth": 0.5})
 BLUE, RED, GRAYBAR = "#1f6fd1", "#d93a3b", "#e6e6e6"
 EX = [
     ("X7D53AQmzkk", "Clickbait (3 of 3)",
@@ -30,24 +30,18 @@ EX = [
      "A trek to a remote hilltop resort with no electricity or road; the route, costs, food and view are shown. "
      "Thumbnail text: \u201cIn Bangladesh: one hill, one resort!\u201d"),
 ]
-SHORT = {"thumbnail_content_absent": "thumb: content absent", "thumbnail_promise_unmet": "thumb: promise unmet",
-         "thumbnail_image_fake": "thumb: image fake", "thumbnail_text_misleading": "thumb: text misleading",
-         "title_false_claim": "title: false claim", "title_withheld_payoff": "title: withheld payoff",
-         "title_overhyped": "title: overhyped", "title_bait_and_switch": "title: bait and switch",
-         "sensational_style": "sensational style", "satire_or_comedy": "satire or comedy"}
-
 L = pd.read_csv(ROOT / "data/labeled/labeled_3x_2026-12-30.csv").set_index("video_id")
 P = pd.read_csv(RES / "decisions_predictions.csv")
 P = P[P.model == "google/gemini-decision-2"]
 
-fig = plt.figure(figsize=(7.0, 5.0))
+fig = plt.figure(figsize=(7.0, 5.9))
 LEFT, gapx = 0.155, 0.022
 W = (1 - LEFT - 2 * gapx) / 3
-ROWS = {"thumb": (0.705, 0.285), "label": (0.645, 0.045), "title": (0.535, 0.10), "video": (0.385, 0.14),
-        "probs": (0.345, 0.03), "bars": (0.035, 0.30)}
+ROWS = {"thumb": (0.755, 0.24), "label": (0.705, 0.038), "title": (0.615, 0.085), "video": (0.49, 0.118),
+        "probs": (0.455, 0.028), "bars": (0.235, 0.2)}
 hdr = fig.add_axes([0, 0, LEFT - 0.01, 1]); hdr.set_axis_off(); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
 for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("title", "Title\n(translated)"),
-                 ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2:\nP(clickbait)")):
+                 ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2:\nP(clickbait)"), ("bars", "Gemini Decision 2:\nprobability of\n\u201cyes\u201d to each\nrubric question")):
     y0, h = ROWS[key]
     hdr.text(0.0, y0 + h - 0.004 if key != "probs" else y0 + h / 2, lab, fontsize=6.6, color=TEXT2,
              va="top" if key != "probs" else "center", linespacing=1.2)
@@ -79,22 +73,35 @@ for k, (vid, verdict, title, content) in enumerate(EX):
     t.text(0.50, 0.5, f"rubric classifier {p['rubric_lr']:.2f}", fontsize=6.8, color=TEXT, va="center",
            transform=t.transAxes)
     y0, h = ROWS["bars"]
-    b = fig.add_axes([x0, y0, W * 0.86, h])
-    vals = [p[f"feature:{f}"] for f in FEATS]
-    ys = list(range(len(FEATS)))
-    b.barh(ys, [1] * len(ys), color=GRAYBAR, height=0.6)
-    b.barh(ys, vals, color=[RED if not f.startswith(("sens", "sat")) else "#8c8c8c" for f in FEATS], height=0.6)
-    for y, v in zip(ys, vals):
-        b.text(1.03, y, f"{v:.2f}", va="center", fontsize=5.8, color=TEXT2)
-    b.set_yticks(ys, [SHORT[f] for f in FEATS] if k == 0 else [""] * len(ys), fontsize=6.2)
-    if k == 0:
-        for lab in b.get_yticklabels():
-            lab.set_color(TEXT2)
-    b.invert_yaxis(); b.set_xlim(0, 1); b.set_xticks([])
-    b.tick_params(length=0, pad=3)
-    for sp in b.spines.values():
-        sp.set_visible(False)
-    b.grid(False)
-fig.text(LEFT, 0.0, "Bars: the model's probability of \u201cyes\u201d to each rubric question (red: signs of deception; gray: "
-         "context). Dots: the three labelers (red = said clickbait).", fontsize=6, color=TEXT2)
+    b = fig.add_axes([x0, y0, W, h])
+    xs, x = [], 0.0
+    for g, fs in GROUPS:
+        for f in fs:
+            xs.append(x); x += 1
+        x += 0.6
+    for xi, f in zip(xs, FEATS):
+        face, edge, hatch = feature_style(f)
+        b.bar(xi, p[f"feature:{f}"], width=0.86, color=face, edgecolor=edge, hatch=hatch, linewidth=0.6, zorder=3)
+    b.set_xlim(-0.7, xs[-1] + 0.7)
+    b.set_ylim(0, 1)
+    b.set_xticks([])
+    b.set_yticks([0, 0.5, 1], ["0", "0.5", "1"] if k == 0 else ["", "", ""], fontsize=6)
+    b.grid(axis="y", color="#d0d0d0", linestyle=":", linewidth=0.6, zorder=0)
+    b.grid(axis="x", visible=False)
+    for sp in ("top", "right"):
+        b.spines[sp].set_visible(False)
+    b.spines["left"].set_linewidth(0.6)
+    b.spines["bottom"].set_linewidth(0.6)
+    b.tick_params(axis="y", length=2, width=0.6)
+
+# legend: one column per check, bold header, one sentence per question (Terminal-Bench Fig. 8 style)
+lg = fig.add_axes([LEFT, 0.0, 1 - LEFT, 0.2]); lg.set_axis_off(); lg.set_xlim(0, 3); lg.set_ylim(0, 5.4)
+for c, (g, fs) in enumerate(GROUPS):
+    lg.text(c * 1.03, 5.15, g, fontsize=6.6, fontweight="bold", color=TEXT, va="center")
+    for i, f in enumerate(fs):
+        face, edge, hatch = feature_style(f)
+        y = 4.25 - i * 1.2
+        lg.add_patch(Rectangle((c * 1.03, y - 0.3), 0.075, 0.6, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.6))
+        lg.text(c * 1.03 + 0.1, y, "\n".join(textwrap.wrap(QUESTION[f], 37)), fontsize=6, color=TEXT, va="center",
+                linespacing=1.1)
 save(fig, "examples")

@@ -7,11 +7,11 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from PIL import Image
 
-from style import ROOT, TEXT, TEXT2, save, setup
+from style import FEATS, QUESTION, ROOT, TEXT, TEXT2, save, setup
 
 setup()
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
-BLUE, RED, GRAY = "#1f6fd1", "#d93a3b", "#8c8c8c"
+BLUE, RED, GRAY = "#3d7cc9", "#e0312b", "#8c8c8c"
 FILL = {"in": "#f4f6f9", "thumb": "#eaf2fc", "title": "#fdecec", "ctx": "#f2f2f2", "out": "#ffffff"}
 MONO = "DejaVu Sans Mono"
 
@@ -54,28 +54,18 @@ head(17.8, 26.6, "\u201cIs this video clickbait?\u201d, with the definition and\
 
 box(17.0, 1.0, 27.0, 22.3, "#ffffff")
 head(17.8, 22.6, "Rubric: ten yes/no questions (fixed in advance)", 7.6)
-groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE,
-           [("content absent", "people or events missing or minor?"),
-            ("promise unmet", "promised outcome not delivered?"),
-            ("image fake", "fake, edited or out-of-context image?"),
-            ("text misleading", "text on it exaggerates the video?")]),
-          ("Check 2  \u00b7  title vs. content", FILL["title"], RED,
-           [("false claim", "claim the video contradicts?"),
-            ("withheld payoff", "holds back the point, then little?"),
-            ("overhyped", "alarm the video does not justify?"),
-            ("bait and switch", "promised topic only in passing?")]),
-          ("Context  \u00b7  not clickbait on its own", FILL["ctx"], GRAY,
-           [("sensational style", "caps, emoji, urgency words?"), ("satire or comedy", "obvious joke or parody?")])]
+groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE, FEATS[0:4]),
+          ("Check 2  \u00b7  title vs. content", FILL["title"], RED, FEATS[4:8]),
+          ("Context  \u00b7  not clickbait on its own", "#fdf3e1", "#f2b33d", FEATS[8:10])]
 y = 20.9
 for title, fc, ec, items in groups:
     hgt = 1.8 + 1.35 * len(items)
     box(17.6, y - hgt, 25.8, hgt, fc, ec="none", r=0.4)
     ax.add_patch(plt.Rectangle((17.6, y - hgt + 0.25), 0.35, hgt - 0.5, fc=ec, ec="none"))
     ax.text(18.5, y - 0.35, title, fontsize=6.5, color=TEXT, va="top")
-    for k, (name, q) in enumerate(items):
+    for k, f in enumerate(items):
         yy = y - 1.8 - k * 1.35
-        ax.text(18.5, yy, name, fontsize=6.3, color=TEXT, va="top")
-        ax.text(26.2, yy, q, fontsize=6.0, color=TEXT2, va="top")
+        ax.text(18.5, yy, QUESTION[f], fontsize=6.2, color=TEXT, va="top")
     y -= hgt + 0.45
 
 # arrows inputs -> requests

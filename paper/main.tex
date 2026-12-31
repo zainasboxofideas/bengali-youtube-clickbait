@@ -52,7 +52,7 @@ Clickbait on video platforms is a mismatch between packaging and product. A view
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/examples.pdf}
-\caption{Three videos from \dataset{}. Labelers judged each one with the transcript available; models receive the title, thumbnail and transcript. The numbers are the probability of clickbait from one model, Gemini Decision 2: \emph{direct} when the model is simply asked whether the video is clickbait, and \emph{rubric classifier} when a small classifier trained on human labels reads the model's answers to ten yes/no questions (bars; \cref{sec:method}). Left: the thumbnail and title promise danger that the video never shows. Middle: asked directly, the model says clickbait (0.80), but its answers to the ten questions find nothing misleading except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
+\caption{Three videos from \dataset{}. Labelers judged each one with the transcript available; models receive the title, thumbnail and transcript. The numbers are the probability of clickbait from one model, Gemini Decision 2: \emph{direct} when the model is simply asked whether the video is clickbait, and \emph{rubric classifier} when a small classifier trained on human labels reads the model's answers to ten yes/no questions (\cref{sec:method}). The bars show those answers as the probability of \emph{yes}, colored by check (thumbnail, title, context) and hatched per question as in the legend. Left: the thumbnail and title promise danger that the video never shows. Middle: asked directly, the model says clickbait (0.80), but its answers to the ten questions find nothing misleading except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
 \label{fig:examples}
 \end{figure*}
 
@@ -321,7 +321,7 @@ All & 5,000 & 53\% & 60\% & 0.817 & 0.829 & 0.844 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.75\textwidth]{figures/coefficients.pdf}
+\includegraphics[width=0.95\textwidth]{figures/coefficients.pdf}
 \caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it; values are printed in each cell. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
 \label{fig:coefficients}
 \end{figure}

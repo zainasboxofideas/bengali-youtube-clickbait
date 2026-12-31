@@ -48,3 +48,31 @@ def save(fig, name):
     fig.savefig(FIG / f"{name}.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     print("wrote", FIG / f"{name}.pdf")
+
+
+# Rubric questions as short readable sentences (used by Figures 1, 3 and 5); groups follow the rubric's two checks.
+QUESTION = {
+    "thumbnail_content_absent": "What the thumbnail shows is missing from the video",
+    "thumbnail_promise_unmet": "The video does not deliver what the thumbnail promises",
+    "thumbnail_image_fake": "The thumbnail image is fake or out of context",
+    "thumbnail_text_misleading": "Text on the thumbnail exaggerates the video",
+    "title_false_claim": "The title makes a claim the video contradicts",
+    "title_withheld_payoff": "The title holds back a point the video barely delivers",
+    "title_overhyped": "The title raises alarm the video does not justify",
+    "title_bait_and_switch": "The title's topic appears only in passing",
+    "sensational_style": "Sensational style: capitals, emoji, urgency words",
+    "satire_or_comedy": "The video is satire or comedy",
+}
+GROUPS = [("Thumbnail check", FEATS[0:4]), ("Title check", FEATS[4:8]), ("Context (not clickbait on its own)", FEATS[8:10])]
+# one hue per group, one hatch per question within the group (after Terminal-Bench Fig. 8)
+GROUP_COLOR = {"Thumbnail check": ("#3d7cc9", "#1c3f6e"), "Title check": ("#e0312b", "#7a1512"),
+               "Context (not clickbait on its own)": ("#f2b33d", "#8a5d0b")}
+HATCHES = ["", "\\\\\\\\", "////", "xxxx"]
+
+
+def feature_style(f):
+    """(facecolor, edgecolor, hatch) for a rubric feature."""
+    for g, fs in GROUPS:
+        if f in fs:
+            face, edge = GROUP_COLOR[g]
+            return face, edge, HATCHES[fs.index(f)]
