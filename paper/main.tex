@@ -38,7 +38,7 @@
             country={Country}}
 
 \begin{abstract}
-Whether a YouTube video is clickbait depends on what it contains: a title or thumbnail misleads only if the video fails to deliver on it. Existing Bengali clickbait datasets are labeled from the title and thumbnail alone. We introduce \dataset{}, 5,000 Bengali YouTube videos from 344 channels with thumbnails, titles, auto-caption transcripts and metadata, each judged by three labelers who had the transcript (15,000 labels; Krippendorff's $\alpha = 0.46$). We freeze the labelers' guidelines as ten yes/no questions that compare the thumbnail and the title with the content, and fit a logistic regression on a model's answers, the \emph{rubric classifier}. For six typed decision models it beats asking the model directly in 5-fold cross-validation, gives calibrated probabilities, and at best (Gemini Decision 2, macro-F1 0.787) agrees with two labelers' consensus as often as a third labeler does. On a held-out fold, six generative multimodal LLMs reach similar accuracy at higher cost, but gain from the rubric only when they answer with graded probabilities. \pending{Supervised-baseline sentence.} Models find the same content categories hard as people do (Spearman $\rho = 0.87$), and overhyped titles, misleading thumbnail text and unmet thumbnail promises carry the most weight. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
+Whether a YouTube video is clickbait depends on what it contains: a title or thumbnail misleads only if the video fails to deliver on it. Existing Bengali clickbait datasets are labeled from the title and thumbnail alone. We introduce \dataset{}, 5,000 Bengali YouTube videos from 344 channels with thumbnails, titles, auto-caption transcripts and metadata, each judged by three labelers who had the transcript (15,000 labels; Krippendorff's $\alpha = 0.46$). We freeze the labelers' guidelines as ten yes/no questions that compare the thumbnail and the title with the content, and fit a logistic regression on a model's answers, the \emph{rubric classifier}. For six typed decision models it beats asking the model directly in 5-fold cross-validation, gives calibrated probabilities, and at best (Gemini Decision 2, macro-F1 0.787) agrees with two labelers' consensus as often as a third labeler does. On a held-out fold, six generative multimodal LLMs reach similar accuracy at higher cost, but gain from the rubric only when they answer with graded probabilities. Supervised probes on frozen embeddings reach 0.751 with all inputs, most of it from the thumbnail alone (0.725). Models find the same content categories hard as people do (Spearman $\rho = 0.87$), and overhyped titles, misleading thumbnail text and unmet thumbnail promises carry the most weight. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
 \end{abstract}
 
 \begin{keyword}
@@ -240,30 +240,32 @@ Type & Model & Coverage & Direct & Direct, tuned & Rubric classifier & AUC & ECE
 \end{table*}
 
 \paragraph{Supervised baselines}
-\Cref{tab:supervised} asks how much of the label is predictable without asking any LLM. \pending{Prose: thumbnail-only probes (best backbone, macro-F1), title-only, transcript-only, title+thumbnail (the BanClickThumb setting), all inputs, and whether the gap features help.}
+\Cref{tab:supervised} asks how much of the label can be predicted without an LLM. The thumbnail alone is the strongest single input: linear probes on CLIP and SigLIP embeddings reach macro-F1 0.722--0.725 (AUC 0.79), against 0.695 for the title and 0.669 for the transcript. The two vision--language backbones beat the ImageNet models by about 0.05, possibly because their pre-training also covers text inside images, which \cref{sec:analysis} identifies as a strong signal. Title and thumbnail together, the inputs BanClickThumb annotators saw, give 0.747. Adding the transcript raises this only to 0.751, and the title--transcript gap features do not help (0.749): with generic embeddings and a linear model, the transcript adds little, although it is what decides the label. The best supervised model, trained on about 4,000 videos per fold, stays 0.036 [0.015, 0.059] below the Gemini Decision 2 rubric classifier, and on fold 5 (0.749) it falls below nine of the twelve LLM rubric classifiers of \cref{tab:fold5}, which were trained on 250 videos.
 
 \begin{table}[t]
 \centering
-\caption{Supervised baselines on frozen embeddings, 5-fold channel-grouped cross-validation over all videos. Macro-F1 with 95\% channel-bootstrap intervals.}
+\caption{Supervised baselines: L2 logistic regression on frozen embeddings, 5-fold channel-grouped cross-validation over all videos (macro-F1 with 95\% channel-bootstrap intervals, AUC), and macro-F1 on fold 5 when trained on folds 1--4. Fusion rows use CLIP thumbnail features, chosen before the SigLIP run finished (the two differ by 0.003).}
 \label{tab:supervised}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcc@{}}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llccc@{}}
 \toprule
-Inputs & Encoder & Macro-F1 & AUC \\
+Inputs & Encoder & Macro-F1 (5-fold) & AUC & Fold 5 \\
 \midrule
-Thumbnail & EfficientNet-B0 & \tbd & \tbd \\
- & ResNet-50 & \tbd & \tbd \\
- & ConvNeXt-Tiny & \tbd & \tbd \\
- & CLIP ViT-B/16 & \tbd & \tbd \\
- & SigLIP ViT-B/16 & \tbd & \tbd \\
+Thumbnail & EfficientNet-B0 & 0.668 {\scriptsize[.626, .709]} & 0.727 & 0.649 \\
+ & ResNet-50 & 0.669 {\scriptsize[.628, .711]} & 0.736 & 0.645 \\
+ & ConvNeXt-Tiny & 0.678 {\scriptsize[.636, .719]} & 0.745 & 0.638 \\
+ & CLIP ViT-B/16 & 0.722 {\scriptsize[.681, .760]} & 0.794 & 0.697 \\
+ & SigLIP ViT-B/16 & 0.725 {\scriptsize[.686, .761]} & 0.795 & 0.694 \\
 \midrule
-Title & BanglaBERT & \tbd & \tbd \\
- & BGE-M3 & \tbd & \tbd \\
-Transcript & BGE-M3 & \tbd & \tbd \\
-Title + thumbnail & BGE-M3 + \tbd & \tbd & \tbd \\
-All three & concatenated & \tbd & \tbd \\
-All three & + gap features & \tbd & \tbd \\
+Title & BanglaBERT & 0.675 {\scriptsize[.635, .713]} & 0.741 & 0.687 \\
+ & BGE-M3 & 0.695 {\scriptsize[.661, .728]} & 0.767 & 0.713 \\
+Transcript & BGE-M3 & 0.669 {\scriptsize[.620, .714]} & 0.739 & 0.675 \\
+\midrule
+Title + thumbnail & concatenated & 0.747 {\scriptsize[.714, .779]} & 0.824 & 0.721 \\
+All three & concatenated & \textbf{0.751} {\scriptsize[.716, .784]} & 0.829 & \textbf{0.749} \\
+All three & + gap features & 0.749 {\scriptsize[.712, .784]} & \textbf{0.830} & 0.735 \\
+All three & late average & 0.737 {\scriptsize[.698, .774]} & 0.820 & 0.748 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -361,7 +363,7 @@ Labelers are identified only by anonymous codes.\pitodo{recruitment, pay, ethics
 %% ===========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-\dataset{} labels Bengali YouTube videos for whether their packaging promises what the content delivers, with the transcript available to every labeler and every model. Asking a decision model ten rubric questions and combining the answers with an eleven-parameter logistic regression gave more accurate, better calibrated and more interpretable predictions than asking whether a video is clickbait. \pending{Generative and supervised conclusion.} The features that matter most point to the thumbnail, and to Bengali text inside it, as the place where detection needs better models.
+\dataset{} labels Bengali YouTube videos for whether their packaging promises what the content delivers, with the transcript available to every labeler and every model. Asking a decision model ten rubric questions and combining the answers with an eleven-parameter logistic regression gave more accurate, better calibrated and more interpretable predictions than asking whether a video is clickbait. Generative LLMs reach similar accuracy at higher cost, but profit from the rubric only when their answers are graded. Supervised probes on frozen embeddings get most of their accuracy from the thumbnail and gain little from the transcript; checking the promise against the content is what the LLMs' rubric answers add. The features that matter most point to the thumbnail, and to Bengali text inside it, as the place where detection needs better models.
 
 \section*{Data and code availability}
 {\raggedright The dataset (labels and annotations under CC BY-NC 4.0) is available on Hugging Face at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}. Code, the frozen rubric, prompts and all model outputs are available at \url{https://github.com/zainasboxofideas/bengali-youtube-clickbait}.\par}
