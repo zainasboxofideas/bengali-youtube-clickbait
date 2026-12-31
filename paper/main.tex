@@ -326,8 +326,8 @@ All & 5,000 & 53\% & 60\% & 0.817 & 0.829 & 0.844 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/coefficients.pdf}
-\caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it; values are printed in each cell. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
+\input{figures/coefficients_tikz.tex}
+\caption{How much each rubric answer moves the rubric classifier, for each decision model (fitted on all videos). Rows are the rubric answers $x_1,\ldots,x_{10}$ of \cref{fig:rubric}, grouped by check. Red: a \emph{yes} pushes the prediction towards clickbait; blue: away from it; values are printed in each cell. The weights are logistic-regression coefficients after scaling each answer to the same spread, so they can be compared across questions and models. Faded cells are not reliably different from zero (95\% interval includes zero).}
 \label{fig:coefficients}
 \end{figure}
 

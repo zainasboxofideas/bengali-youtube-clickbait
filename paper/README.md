@@ -42,7 +42,7 @@ for f in examples labels method benchmark coefficients; do ../.venv/bin/python p
 | 2 | `labels.pdf` (labeler strictness) | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` |
 | 3 | `method_tikz.tex` (TikZ) | `fig_method.py` | one thumbnail (illustration only) |
 | 4 | `benchmark.pdf` | `fig_benchmark.py` | `bench/results/fold5_metrics.csv`, `bench/results/fusion_metrics.csv` |
-| 5 | `coefficients.pdf` | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
+| 5 | `coefficients_tikz.tex` (TikZ) | `fig_coefficients.py` | `bench/results/decisions_bootstrap.csv` |
 | not in paper | `direct_vs_rubric.pdf`, `learning_curve.pdf`, `calibration.pdf` | `fig_*.py` | result files (dropped when the paper was shortened) |
 
 Colours are the dataviz skill's reference categorical palette (first six slots), validated with its
