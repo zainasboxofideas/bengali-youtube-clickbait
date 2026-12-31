@@ -1,101 +1,101 @@
-"""Figure: benchmark overview -- inputs, the two requests (direct and ten rubric questions), and the predictors.
+"""Figure: benchmark overview (inputs -> two requests -> three predictors), drawn in TikZ.
 
-Replaces the earlier rubric diagram. Question wording abbreviated from the frozen rubric v1.1.
+Writes figures/method_tikz.tex, which main.tex inputs; all text and math are typeset by LaTeX. The rubric
+sentences come from style.QUESTION (shared with Figures 1 and 5). The thumbnail is Figure 1's first example
+(figures/examples_thumb_1.jpg, written by fig_examples.py).
     ../.venv/bin/python paper/scripts/fig_method.py
 """
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
-from PIL import Image
+from style import FEATS, FIG, QUESTION
 
-from style import FEATS, QUESTION, ROOT, TEXT, TEXT2, save, setup
-
-setup()
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7})
-BLUE, RED, GRAY = "#3d7cc9", "#e0312b", "#8c8c8c"
-FILL = {"in": "#f4f6f9", "thumb": "#eaf2fc", "title": "#fdecec", "ctx": "#f2f2f2", "out": "#ffffff"}
-MONO = "DejaVu Sans Mono"
-
-fig = plt.figure(figsize=(7.0, 3.05))
-ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 70); ax.set_ylim(0, 30.5); ax.set_axis_off()
+GROUPS = [("Check 1 \\textperiodcentered{} thumbnail vs.\\ content", "thumbbg", "thumbbar", FEATS[0:4]),
+          ("Check 2 \\textperiodcentered{} title vs.\\ content", "titlebg", "titlebar", FEATS[4:8]),
+          ("Context \\textperiodcentered{} not clickbait on its own", "ctxbg", "ctxbar", FEATS[8:10])]
 
 
-def box(x, y, w, h, fc, ec="#c9ced6", ls="-", r=0.6, lw=0.7):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", fc=fc, ec=ec, lw=lw, ls=ls))
+def esc(s):
+    return s.replace("&", r"\&")
 
 
-def arrow(x0, y0, x1, y1, color=TEXT2, ls="-", rad=0.0):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=7, lw=0.8, color=color,
-                                 ls=ls, connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0))
+groups, k, prev = [], 0, "rhead"
+for i, (title, bg, bar, feats) in enumerate(GROUPS, 1):
+    rows = []
+    for f in feats:
+        k += 1
+        rows.append(rf"$x_{{{k}}}$ & {esc(QUESTION[f])}\\")
+    groups.append(rf"""\node[grp, fill={bg}, anchor=north west] (g{i}) at ([yshift=-3pt]{prev}.south west) {{%
+  {title}\\[1pt]
+  \begin{{tabular}}{{@{{}}l@{{\hspace{{5pt}}}}l@{{}}}}
+  {chr(10).join(rows)}
+  \end{{tabular}}}};
+\fill[{bar}] ([xshift=0pt,yshift=-2pt]g{i}.north west) rectangle ([xshift=2pt,yshift=2pt]g{i}.south west);""")
+    prev = f"g{i}"
 
-
-def head(x, y, s, size=7.6, color=TEXT, **kw):
-    ax.text(x, y, s, fontsize=size, color=color, va="top", **kw)
-
-
-# --- column 1: inputs
-head(0.5, 30.0, "Model inputs", 7.2, TEXT2)
-box(0.5, 18.2, 13.5, 10.6, FILL["in"])
-im = Image.open(ROOT / "data/thumbnails/X7D53AQmzkk.jpg").convert("RGB").resize((320, 180))
-ax.imshow(im, extent=(1.3, 13.2, 21.0, 27.7), zorder=3)
-head(1.3, 20.8, "Thumbnail, full size,\nincl. text written on it", 6.3, TEXT, linespacing=1.2)
-box(0.5, 13.0, 13.5, 4.3, FILL["in"])
-head(1.3, 16.6, "Title", 7.2); head(1.3, 15.1, "Bengali, as published", 6.3, TEXT2)
-box(0.5, 4.8, 13.5, 7.3, FILL["in"])
-head(1.3, 11.4, "Transcript", 7.2)
-head(1.3, 9.9, "full Bengali auto-captions,\nunpunctuated; median\n1,500 words", 6.3, TEXT2,
-     linespacing=1.2)
-ax.text(0.5, 3.6, "labelers also had a summary and the\nvideo link; models never see these,\nthe channel or engagement counts", fontsize=6, color=TEXT2, va="top", linespacing=1.2)
-
-# --- column 2: the two requests
-head(17.0, 30.0, "Two separate requests to each LLM", 7.2, TEXT2)
-box(17.0, 24.2, 27.0, 4.6, "#ffffff")
-head(17.8, 28.1, "Direct question", 7.6)
-head(17.8, 26.6, "\u201cIs this video clickbait?\u201d, with the definition and\nboth checks summarized", 6.3, TEXT2, linespacing=1.2)
-
-box(17.0, 1.0, 27.0, 22.3, "#ffffff")
-head(17.8, 22.6, r"Rubric: ten yes/no questions; answers $\mathbf{x}$", 7.6)
-groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE, FEATS[0:4]),
-          ("Check 2  \u00b7  title vs. content", FILL["title"], RED, FEATS[4:8]),
-          ("Context  \u00b7  not clickbait on its own", "#fdf3e1", "#f2b33d", FEATS[8:10])]
-y = 20.9
-for title, fc, ec, items in groups:
-    hgt = 1.8 + 1.35 * len(items)
-    box(17.6, y - hgt, 25.8, hgt, fc, ec="none", r=0.4)
-    ax.add_patch(plt.Rectangle((17.6, y - hgt + 0.25), 0.35, hgt - 0.5, fc=ec, ec="none"))
-    ax.text(18.5, y - 0.35, title, fontsize=6.5, color=TEXT, va="top")
-    for k, f in enumerate(items):
-        yy = y - 1.8 - k * 1.35
-        ax.text(18.5, yy, QUESTION[f], fontsize=6.2, color=TEXT, va="top")
-    y -= hgt + 0.45
-
-# arrows inputs -> requests
-for yy in (23.5, 15.1, 8.5):
-    ax.plot([14.0, 15.3], [yy, yy], color=TEXT2, lw=0.8)
-ax.plot([15.3, 15.3], [8.5, 26.5], color=TEXT2, lw=0.8)
-arrow(15.3, 26.5, 16.95, 26.5)
-arrow(15.3, 12.0, 16.95, 12.0)
-ax.plot([15.3, 15.3], [12.0, 12.0], color=TEXT2)
-
-# --- column 3: predictors
-head(47.6, 30.0, "Predictors", 7.2, TEXT2)
-box(47.6, 23.2, 21.9, 5.6, "#ffffff")
-head(48.4, 28.1, "Direct", 7.4)
-head(48.4, 26.6, r"clickbait if $P(\mathrm{clickbait})$ ≥ 0.5," "\n" "or a cutoff tuned on training videos", 6.3, TEXT2, linespacing=1.2)
-box(47.6, 15.8, 21.9, 6.2, "#ffffff")
-head(48.4, 21.3, "Any feature (literal rule)", 7.4)
-head(48.4, 19.8, r"clickbait if any of the eight" "\n" r"deception answers in $\mathbf{x}$ ≥ 0.5", 6.3, TEXT2, linespacing=1.2)
-box(47.6, 3.6, 21.9, 11.0, "#fbf3f3", ec=RED, lw=0.9)
-head(48.4, 13.9, "Rubric classifier", 7.6)
-ax.text(48.4, 11.6, r"$P(\mathrm{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^{\top}\mathbf{x})$", fontsize=7.2,
-        color=TEXT, va="top")
-head(48.4, 9.1, r"logistic regression on $\mathbf{x}$, the ten answer" "\n" "probabilities: 11 parameters, trained\non a few hundred labeled videos;\ncalibrated, interpretable coefficients", 6.3, TEXT2, linespacing=1.2)
-box(47.6, 0.3, 21.9, 2.5, FILL["in"], ls=(0, (3, 2)))
-ax.text(58.55, 1.55, "human majority labels (training folds)", fontsize=6.2, color=TEXT2, ha="center", va="center")
-arrow(58.55, 2.85, 58.55, 3.55, ls="-")
-
-arrow(44.1, 26.5, 47.5, 26.5)
-ax.plot([44.1, 45.8], [11.5, 11.5], color=TEXT2, lw=0.8)
-ax.plot([45.8, 45.8], [9.0, 18.9], color=TEXT2, lw=0.8)
-arrow(45.8, 18.9, 47.5, 18.9)
-arrow(45.8, 9.0, 47.5, 9.0)
-save(fig, "method")
+TEX = r"""% generated by scripts/fig_method.py; do not edit
+\definecolor{inbg}{HTML}{F4F6F9}\definecolor{edge}{HTML}{C9CED6}\definecolor{muted}{HTML}{5F6368}
+\definecolor{thumbbg}{HTML}{EAF2FC}\definecolor{thumbbar}{HTML}{3D7CC9}
+\definecolor{titlebg}{HTML}{FDECEC}\definecolor{titlebar}{HTML}{E0312B}
+\definecolor{ctxbg}{HTML}{FDF3E1}\definecolor{ctxbar}{HTML}{F2B33D}
+\definecolor{rubbg}{HTML}{FBF3F3}\definecolor{rubedge}{HTML}{D93A3B}
+\begin{tikzpicture}[font=\sffamily\scriptsize, every node/.append style={text=black},
+  box/.style={draw=edge, rounded corners=2pt, inner sep=4pt, align=left, anchor=north west},
+  grp/.style={rounded corners=1.5pt, inner xsep=6pt, inner ysep=3pt, align=left, text width=6.95cm},
+  hd/.style={font=\sffamily\footnotesize},
+  colhead/.style={font=\sffamily\footnotesize, text=muted, anchor=south west, inner sep=0pt},
+  note/.style={text=muted},
+  arr/.style={-{Stealth[length=4pt,width=3pt]}, draw=muted, line width=0.5pt},
+  line/.style={draw=muted, line width=0.5pt}]
+% column heads
+\node[colhead] at (0, 0.12) {Model inputs};
+\node[colhead] at (3.9, 0.12) {Two separate requests to each LLM};
+\node[colhead] at (12.05, 0.12) {Predictors};
+% --- inputs
+\node[box, fill=inbg, text width=2.95cm] (thumb) at (0, 0) {%
+  \includegraphics[width=\linewidth]{figures/examples_thumb_1.jpg}\\[2pt]Thumbnail, full size,\\ incl.\ text written on it};
+\node[box, fill=inbg, text width=2.95cm, anchor=north west] (title) at ([yshift=-6pt]thumb.south west) {%
+  {\footnotesize Title}\\[1pt]{\color{muted}Bengali, as published}};
+\node[box, fill=inbg, text width=2.95cm, anchor=north west] (trans) at ([yshift=-6pt]title.south west) {%
+  {\footnotesize Transcript}\\[1pt]{\color{muted}full Bengali auto-captions,\\ unpunctuated; median 1,500 words}};
+\node[note, align=left, text width=3.1cm, anchor=north west, inner sep=0pt] at ([yshift=-8pt]trans.south west) {%
+  Labelers also had a summary and the video link; models never see these, the channel or engagement counts.};
+% --- requests
+\node[box, text width=7.45cm] (dq) at (3.9, 0) {%
+  {\footnotesize Direct question}\\[1pt]{\color{muted}``Is this video clickbait?'', with the definition and both checks
+  summarized; returns $P(\text{clickbait})$}};
+\node[hd, anchor=north west, inner sep=0pt] (rhead) at ([xshift=4pt,yshift=-12pt]dq.south west) {%
+  Rubric: ten yes/no questions, $x_k = P(\text{yes})$ to question $k$};
+""" + "\n".join(groups) + r"""
+\node[anchor=north, inner sep=0pt] (vec) at ([yshift=-5pt]g3.south) {%
+  \footnotesize $\mathbf{x} = (x_1, x_2, \ldots, x_{10})$};
+\node[draw=edge, rounded corners=2pt, inner sep=4pt, fit=(rhead)(g1)(g2)(g3)(vec)] (rub) {};
+% --- predictors
+\node[box, text width=4.05cm] (pd) at (12.05, 0) {%
+  {\footnotesize Direct}\\[1pt]{\color{muted}clickbait if $P(\text{clickbait}) \ge 0.5$, or a cutoff tuned on training
+  videos}};
+\node[box, text width=4.05cm, anchor=north west] (pa) at ([yshift=-12pt]pd.south west) {%
+  {\footnotesize Any feature (literal rule)}\\[1pt]{\color{muted}clickbait if any of the eight deception answers
+  $x_1, \ldots, x_8$ is $\ge 0.5$}};
+\node[box, draw=rubedge, line width=0.7pt, fill=rubbg, text width=4.05cm, anchor=north west] (pr) at ([yshift=-12pt]pa.south west) {%
+  {\footnotesize Rubric classifier}\\[4pt]
+  $P(\text{clickbait} \mid \mathbf{x}) = \sigma(w_0 + \mathbf{w}^{\top}\mathbf{x})$\\[4pt]
+  {\color{muted}logistic regression on $\mathbf{x}$: 11 parameters, trained on a few hundred labeled videos;
+  calibrated, interpretable coefficients}};
+\node[box, dashed, fill=inbg, text width=4.05cm, align=center, anchor=north west] (hl) at ([yshift=-12pt]pr.south west) {%
+  {\color{muted}human majority labels (training folds)}};
+\draw[arr] (hl.north) -- (pr.south);
+% --- arrows
+\coordinate (bus) at ($(thumb.east)!0.5!(dq.west)$);
+\foreach \n in {thumb, title, trans} \draw[line] (\n.east) -- (\n.east -| bus);
+\draw[line] (thumb.east -| bus) -- (trans.east -| bus);
+\draw[arr] (bus |- dq.west) -- (dq.west);
+\draw[arr] (bus |- rub.west) -- (rub.west);
+\draw[line] (thumb.east -| bus) -- (bus |- dq.west);
+\draw[arr] (dq.east) -- (dq.east -| pd.west);
+\coordinate (bus2) at ($(rub.east)!0.5!(pa.west -| pd.west)$);
+\draw[line] (rub.east) -- (rub.east -| bus2);
+\draw[line] (bus2 |- pa.west) -- (bus2 |- pr.west);
+\draw[arr] (bus2 |- pa.west) -- (pa.west);
+\draw[arr] (bus2 |- pr.west) -- (pr.west);
+\end{tikzpicture}
+"""
+(FIG / "method_tikz.tex").write_text(TEX)
+print("wrote", FIG / "method_tikz.tex")
