@@ -75,13 +75,15 @@ fig = plt.figure(figsize=(7.0, 6.4))
 LEFT, gapx = 0.155, 0.022
 W = (1 - LEFT - 2 * gapx) / 3
 ROWS = {"thumb": (0.78, 0.215), "label": (0.737, 0.034), "bn": (0.655, 0.075), "title": (0.592, 0.07),
-        "video": (0.47, 0.1), "probs": (0.44, 0.026), "bars": (0.24, 0.183)}
+        "video": (0.47, 0.1), "probs": (0.437, 0.03), "bars": (0.262, 0.16), "final": (0.215, 0.03)}
 hdr = fig.add_axes([0, 0, LEFT - 0.01, 1]); hdr.set_axis_off(); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
 for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("bn", "Title\n(Bengali)"), ("title", "Title\n(translated)"),
-                 ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2:\nP(clickbait)"), ("bars", "Gemini Decision 2:\nprobability of\n\u201cyes\u201d to each\nrubric question")):
+                 ("video", "What the\nvideo shows"), ("probs", "P(is this clickbait)"), ("bars", "P(yes) for each\nrubric question"),
+                 ("final", "P(is this clickbait\n| rubric scores)")):
     y0, h = ROWS[key]
-    hdr.text(0.0, y0 + h - 0.004 if key != "probs" else y0 + h / 2, lab, fontsize=6.6, color=TEXT2,
-             va="top" if key != "probs" else "center", linespacing=1.2)
+    mid = key in ("probs", "final")
+    hdr.text(0.0, y0 + h / 2 if mid else y0 + h - 0.004, lab, fontsize=6.6, color=TEXT if mid or key == "bars" else TEXT2,
+             va="center" if mid else "top", linespacing=1.2)
 for k, (vid, verdict, title, content) in enumerate(EX):
     x0 = LEFT + k * (W + gapx)
     p = P[P.video_id == vid].set_index("method").p_clickbait
@@ -106,14 +108,14 @@ for k, (vid, verdict, title, content) in enumerate(EX):
         t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
         t.text(0, 1, "\n".join(textwrap.wrap(txt, wrap)), fontsize=size, color=TEXT, va="top", linespacing=1.3,
                transform=t.transAxes)
-    y0, h = ROWS["probs"]
-    t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
-    t.text(0, 0.5, f"direct {p['direct']:.2f}", fontsize=6.8, color=TEXT, va="center", transform=t.transAxes)
-    t.annotate("", xy=(0.47, 0.5), xytext=(0.31, 0.5), xycoords="axes fraction",
-               arrowprops=dict(arrowstyle="-|>", color=TEXT2, lw=0.8, mutation_scale=6))
-    good = (p["rubric_lr"] >= 0.5) == (sum(votes) >= 2)
-    t.text(0.50, 0.5, f"rubric classifier {p['rubric_lr']:.2f}", fontsize=6.8, color=TEXT, va="center",
-           transform=t.transAxes)
+    for key, val in (("probs", p["direct"]), ("final", p["rubric_lr"])):
+        y0, h = ROWS[key]
+        t = fig.add_axes([x0, y0, W, h]); t.set_axis_off(); t.set_xlim(0, 1); t.set_ylim(0, 1)
+        t.text(0, 0.5, f"{val:.2f}", fontsize=7.6, color=TEXT, va="center", fontweight="bold")
+        t.add_patch(Rectangle((0.16, 0.3), 0.8, 0.4, facecolor="#ececec", edgecolor="none"))
+        t.add_patch(Rectangle((0.16, 0.3), 0.8 * val, 0.4, facecolor=RED if val >= 0.5 else BLUE, edgecolor="none"))
+        t.plot([0.56, 0.56], [0.18, 0.82], color=TEXT, lw=0.6)
+        t.text(0.56, 0.95, "0.5", fontsize=5, color=TEXT2, ha="center", va="bottom")
     y0, h = ROWS["bars"]
     b = fig.add_axes([x0, y0, W, h])
     xs, x = [], 0.0
