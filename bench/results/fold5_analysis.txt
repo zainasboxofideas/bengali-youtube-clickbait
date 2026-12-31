@@ -1,0 +1,114 @@
+== fold 5, all 997 videos, failures counted as wrong ==
+                           model       kind            method  coverage   auc  macro_f1  macro_f1_ci_low  macro_f1_ci_high  macro_f1_answered_only  pred_clickbait_rate  ece_answered
+               typesafe/jev-1.16   decision            direct     1.000 0.808     0.716            0.673             0.774                   0.716                0.480         0.062
+               typesafe/jev-1.16   decision      direct_tuned     1.000 0.808     0.722            0.668             0.784                   0.722                0.652         0.062
+               typesafe/jev-1.16   decision        rubric_any     1.000 0.774     0.612            0.522             0.709                   0.612                0.834           NaN
+               typesafe/jev-1.16   decision         rubric_lr     1.000 0.840     0.751            0.710             0.809                   0.751                0.554         0.041
+               typesafe/jev-1.16   decision rubric_lr_nostyle     1.000 0.831     0.737            0.693             0.798                   0.737                0.539         0.057
+        google/gemini-decision-2   decision            direct     0.999 0.854     0.751            0.691             0.822                   0.751                0.632         0.082
+        google/gemini-decision-2   decision      direct_tuned     0.999 0.854     0.766            0.713             0.833                   0.767                0.563         0.082
+        google/gemini-decision-2   decision        rubric_any     0.999 0.830     0.611            0.539             0.696                   0.612                0.847           NaN
+        google/gemini-decision-2   decision         rubric_lr     0.999 0.879     0.801            0.749             0.865                   0.802                0.543         0.040
+        google/gemini-decision-2   decision rubric_lr_nostyle     0.999 0.876     0.800            0.750             0.861                   0.801                0.544         0.047
+     openai/gpt-6-luna-decisions   decision            direct     1.000 0.811     0.732            0.670             0.809                   0.732                0.418         0.121
+     openai/gpt-6-luna-decisions   decision      direct_tuned     1.000 0.811     0.728            0.673             0.792                   0.728                0.544         0.121
+     openai/gpt-6-luna-decisions   decision        rubric_any     1.000 0.760     0.558            0.484             0.668                   0.558                0.878           NaN
+     openai/gpt-6-luna-decisions   decision         rubric_lr     1.000 0.850     0.762            0.698             0.840                   0.762                0.578         0.032
+     openai/gpt-6-luna-decisions   decision rubric_lr_nostyle     1.000 0.843     0.756            0.699             0.827                   0.756                0.576         0.046
+                     liquid/d1.3   decision            direct     1.000 0.805     0.577            0.502             0.666                   0.577                0.203         0.222
+                     liquid/d1.3   decision      direct_tuned     1.000 0.805     0.727            0.683             0.776                   0.727                0.633         0.222
+                     liquid/d1.3   decision        rubric_any     1.000 0.733     0.675            0.608             0.756                   0.675                0.687           NaN
+                     liquid/d1.3   decision         rubric_lr     1.000 0.840     0.769            0.723             0.839                   0.769                0.591         0.032
+                     liquid/d1.3   decision rubric_lr_nostyle     1.000 0.839     0.767            0.720             0.832                   0.767                0.572         0.043
+microsoft/microsoft-decision-1.1   decision            direct     1.000 0.829     0.728            0.684             0.780                   0.728                0.411         0.125
+microsoft/microsoft-decision-1.1   decision      direct_tuned     1.000 0.829     0.749            0.701             0.809                   0.749                0.537         0.125
+microsoft/microsoft-decision-1.1   decision        rubric_any     1.000 0.803     0.637            0.556             0.734                   0.637                0.824           NaN
+microsoft/microsoft-decision-1.1   decision         rubric_lr     1.000 0.859     0.771            0.714             0.842                   0.771                0.602         0.057
+microsoft/microsoft-decision-1.1   decision rubric_lr_nostyle     1.000 0.857     0.771            0.710             0.840                   0.771                0.597         0.044
+    perplexity/pplx-decider-v1.2   decision            direct     1.000 0.810     0.524            0.452             0.615                   0.524                0.139         0.282
+    perplexity/pplx-decider-v1.2   decision      direct_tuned     1.000 0.810     0.733            0.699             0.777                   0.733                0.529         0.282
+    perplexity/pplx-decider-v1.2   decision        rubric_any     1.000 0.695     0.644            0.571             0.734                   0.644                0.592           NaN
+    perplexity/pplx-decider-v1.2   decision         rubric_lr     1.000 0.809     0.724            0.672             0.786                   0.724                0.540         0.051
+    perplexity/pplx-decider-v1.2   decision rubric_lr_nostyle     1.000 0.801     0.718            0.658             0.782                   0.718                0.496         0.052
+   google/gemini-3.1-pro-preview generative            direct     1.000 0.775     0.753            0.693             0.818                   0.753                0.427         0.209
+   google/gemini-3.1-pro-preview generative      direct_tuned     1.000 0.775     0.761            0.700             0.832                   0.761                0.443         0.209
+   google/gemini-3.1-pro-preview generative        rubric_any     1.000 0.721     0.728            0.669             0.798                   0.728                0.563           NaN
+   google/gemini-3.1-pro-preview generative         rubric_lr     1.000 0.821     0.734            0.677             0.807                   0.734                0.549         0.047
+   google/gemini-3.1-pro-preview generative rubric_lr_nostyle     1.000 0.787     0.731            0.672             0.801                   0.731                0.545         0.048
+    google/gemini-3.1-flash-lite generative            direct     1.000 0.821     0.744            0.680             0.818                   0.744                0.486         0.125
+    google/gemini-3.1-flash-lite generative      direct_tuned     1.000 0.821     0.744            0.680             0.818                   0.744                0.486         0.125
+    google/gemini-3.1-flash-lite generative        rubric_any     0.995 0.803     0.717            0.649             0.798                   0.721                0.701           NaN
+    google/gemini-3.1-flash-lite generative         rubric_lr     0.995 0.849     0.773            0.714             0.841                   0.777                0.539         0.034
+    google/gemini-3.1-flash-lite generative rubric_lr_nostyle     0.995 0.845     0.774            0.717             0.837                   0.777                0.527         0.054
+      anthropic/claude-haiku-5.5 generative            direct     1.000 0.829     0.688            0.642             0.740                   0.688                0.339         0.149
+      anthropic/claude-haiku-5.5 generative      direct_tuned     1.000 0.829     0.742            0.703             0.791                   0.742                0.472         0.149
+      anthropic/claude-haiku-5.5 generative        rubric_any     1.000 0.765     0.703            0.647             0.781                   0.703                0.514           NaN
+      anthropic/claude-haiku-5.5 generative         rubric_lr     1.000 0.841     0.773            0.717             0.839                   0.773                0.549         0.033
+      anthropic/claude-haiku-5.5 generative rubric_lr_nostyle     1.000 0.835     0.757            0.701             0.827                   0.757                0.543         0.020
+               openai/gpt-6-luna generative            direct     1.000 0.840     0.747            0.705             0.798                   0.747                0.554         0.147
+               openai/gpt-6-luna generative      direct_tuned     1.000 0.840     0.755            0.714             0.806                   0.755                0.520         0.147
+               openai/gpt-6-luna generative        rubric_any     1.000 0.806     0.695            0.607             0.791                   0.695                0.752           NaN
+               openai/gpt-6-luna generative         rubric_lr     1.000 0.862     0.789            0.744             0.847                   0.789                0.543         0.040
+               openai/gpt-6-luna generative rubric_lr_nostyle     1.000 0.858     0.787            0.738             0.848                   0.787                0.535         0.035
+qwen/qwen3-vl-235b-a22b-instruct generative            direct     1.000 0.740     0.730            0.686             0.782                   0.730                0.542         0.197
+qwen/qwen3-vl-235b-a22b-instruct generative      direct_tuned     1.000 0.740     0.732            0.688             0.785                   0.732                0.544         0.197
+qwen/qwen3-vl-235b-a22b-instruct generative        rubric_any     1.000 0.659     0.643            0.601             0.691                   0.643                0.372           NaN
+qwen/qwen3-vl-235b-a22b-instruct generative         rubric_lr     1.000 0.734     0.644            0.603             0.694                   0.644                0.368         0.051
+qwen/qwen3-vl-235b-a22b-instruct generative rubric_lr_nostyle     1.000 0.681     0.635            0.572             0.703                   0.635                0.332         0.037
+           google/gemma-4-31b-it generative            direct     1.000 0.794     0.693            0.643             0.749                   0.693                0.340         0.247
+           google/gemma-4-31b-it generative      direct_tuned     1.000 0.794     0.758            0.709             0.816                   0.758                0.557         0.247
+           google/gemma-4-31b-it generative        rubric_any     1.000 0.797     0.725            0.687             0.777                   0.725                0.437           NaN
+           google/gemma-4-31b-it generative         rubric_lr     1.000 0.839     0.766            0.722             0.822                   0.766                0.486         0.057
+           google/gemma-4-31b-it generative rubric_lr_nostyle     1.000 0.816     0.738            0.696             0.795                   0.738                0.438         0.102
+
+== cost per video (USD, fold 5) ==
+                           model       kind  cost_per_video_direct  cost_per_video_rubric
+               typesafe/jev-1.16   decision                0.00030                0.00031
+        google/gemini-decision-2   decision                0.00064                0.00067
+     openai/gpt-6-luna-decisions   decision                0.00069                0.00082
+                     liquid/d1.3   decision                0.00022                0.00022
+microsoft/microsoft-decision-1.1   decision                0.00020                0.00020
+    perplexity/pplx-decider-v1.2   decision                0.00017                0.00017
+   google/gemini-3.1-pro-preview generative                0.01248                0.01361
+    google/gemini-3.1-flash-lite generative                0.00164                0.00204
+      anthropic/claude-haiku-5.5 generative                0.00162                0.00166
+               openai/gpt-6-luna generative                0.00094                0.00103
+qwen/qwen3-vl-235b-a22b-instruct generative                0.00378                0.00393
+           google/gemma-4-31b-it generative                0.00077                0.00094
+
+== leave-one-out reference on fold 5 (human vs rubric_lr, same items) ==
+                           model    method    n  macro_f1  accuracy
+    human (1 labeler vs other 2)     human 2141     0.801     0.801
+               typesafe/jev-1.16 rubric_lr 2141     0.814     0.815
+        google/gemini-decision-2 rubric_lr 2141     0.864     0.865
+     openai/gpt-6-luna-decisions rubric_lr 2141     0.820     0.822
+                     liquid/d1.3 rubric_lr 2141     0.833     0.835
+microsoft/microsoft-decision-1.1 rubric_lr 2141     0.845     0.848
+    perplexity/pplx-decider-v1.2 rubric_lr 2141     0.783     0.784
+   google/gemini-3.1-pro-preview rubric_lr 2141     0.788     0.789
+    google/gemini-3.1-flash-lite rubric_lr 2141     0.844     0.844
+      anthropic/claude-haiku-5.5 rubric_lr 2141     0.832     0.833
+               openai/gpt-6-luna rubric_lr 2141     0.849     0.850
+qwen/qwen3-vl-235b-a22b-instruct rubric_lr 2141     0.681     0.683
+           google/gemma-4-31b-it rubric_lr 2141     0.830     0.830
+
+== paired differences in macro-F1 (95% CI, channel bootstrap) ==
+                          comparison                          model_a                          model_b  diff_macro_f1  ci_low  ci_high
+            rubric_lr - direct_tuned                typesafe/jev-1.16                typesafe/jev-1.16          0.030  -0.007    0.067
+            rubric_lr - direct_tuned         google/gemini-decision-2         google/gemini-decision-2          0.035   0.014    0.061
+            rubric_lr - direct_tuned      openai/gpt-6-luna-decisions      openai/gpt-6-luna-decisions          0.035   0.008    0.079
+            rubric_lr - direct_tuned                      liquid/d1.3                      liquid/d1.3          0.042   0.006    0.104
+            rubric_lr - direct_tuned microsoft/microsoft-decision-1.1 microsoft/microsoft-decision-1.1          0.022   0.001    0.050
+            rubric_lr - direct_tuned     perplexity/pplx-decider-v1.2     perplexity/pplx-decider-v1.2         -0.009  -0.041    0.033
+            rubric_lr - direct_tuned    google/gemini-3.1-pro-preview    google/gemini-3.1-pro-preview         -0.027  -0.066    0.009
+            rubric_lr - direct_tuned     google/gemini-3.1-flash-lite     google/gemini-3.1-flash-lite          0.029   0.009    0.051
+            rubric_lr - direct_tuned       anthropic/claude-haiku-5.5       anthropic/claude-haiku-5.5          0.031  -0.007    0.099
+            rubric_lr - direct_tuned                openai/gpt-6-luna                openai/gpt-6-luna          0.035   0.010    0.063
+            rubric_lr - direct_tuned qwen/qwen3-vl-235b-a22b-instruct qwen/qwen3-vl-235b-a22b-instruct         -0.087  -0.131   -0.043
+            rubric_lr - direct_tuned            google/gemma-4-31b-it            google/gemma-4-31b-it          0.008  -0.018    0.034
+decision - generative (direct_tuned)      openai/gpt-6-luna-decisions                openai/gpt-6-luna         -0.027  -0.057    0.001
+   decision - generative (rubric_lr)      openai/gpt-6-luna-decisions                openai/gpt-6-luna         -0.027  -0.056    0.008
+decision - generative (direct_tuned)         google/gemini-decision-2    google/gemini-3.1-pro-preview          0.005  -0.026    0.034
+   decision - generative (rubric_lr)         google/gemini-decision-2    google/gemini-3.1-pro-preview          0.067   0.035    0.100
+decision - generative (direct_tuned)         google/gemini-decision-2     google/gemini-3.1-flash-lite          0.022  -0.023    0.050
+   decision - generative (rubric_lr)         google/gemini-decision-2     google/gemini-3.1-flash-lite          0.028  -0.014    0.050

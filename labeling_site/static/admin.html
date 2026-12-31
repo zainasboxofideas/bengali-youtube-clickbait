@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Labeling Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></symbol>
+</svg>
+<header class="sheet-head"><div class="wrap wide">
+  <div class="brand">Labeling admin<span class="en">ক্লিকবেইট লেবেলিং</span></div>
+  <span class="spacer"></span>
+  <span class="head-meta" id="updated"></span>
+  <a class="head-link" href="/rubric" target="_blank" rel="noopener">Rubric<svg class="icon"><use href="#i-out"/></svg></a>
+</div></header>
+
+<main class="wrap wide">
+  <div id="err" class="banner" role="alert" hidden></div>
+
+  <h2 class="part">Test</h2>
+  <section class="fields four" aria-label="Test overview">
+    <div><span class="field-cap">Started</span><br><span class="digits lg" id="o-started"></span></div>
+    <div><span class="field-cap">Finished</span><br><span class="digits lg" id="o-finished"></span></div>
+    <div><span class="field-cap">Average score</span><div class="alpha"><div><b id="o-score">–</b></div></div></div>
+    <div><span class="field-cap">Krippendorff's α</span><div class="alpha"><div><b id="a-test">–</b></div></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Test links</h2></div>
+    <div class="table-wrap"><table class="t" id="links-test"></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Results</h2>
+      <select id="r-link" aria-label="Show results for"><option value="">All test links</option></select></div>
+    <div class="table-wrap"><table class="t" id="attempts"></table></div>
+    <nav class="pager" id="pager" aria-label="Results pages" hidden>
+      <button class="btn sm quiet" id="pg-prev">Previous</button>
+      <span id="pg-text"></span>
+      <button class="btn sm quiet" id="pg-next">Next</button>
+    </nav>
+  </section>
+
+  <h2 class="part">Combined test</h2>
+  <section class="fields four" aria-label="Combined test overview">
+    <div><span class="field-cap">Started</span><br><span class="digits lg" id="c-started"></span></div>
+    <div><span class="field-cap">Finished</span><br><span class="digits lg" id="c-finished"></span></div>
+    <div><span class="field-cap">Average score</span><div class="alpha"><div><b id="c-score">–</b></div></div></div>
+    <div><span class="field-cap">Videos</span><div class="alpha"><div><b id="c-size">–</b></div></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Combined test link</h2></div>
+    <div class="table-wrap"><table class="t" id="links-combined"></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Leaderboard</h2></div>
+    <div class="table-wrap"><table class="t" id="attempts-combined"></table></div>
+    <nav class="pager" id="cpager" aria-label="Leaderboard pages" hidden>
+      <button class="btn sm quiet" id="cpg-prev">Previous</button>
+      <span id="cpg-text"></span>
+      <button class="btn sm quiet" id="cpg-next">Next</button>
+    </nav>
+  </section>
+
+  <h2 class="part">Main run</h2>
+  <section class="fields" aria-label="Main run overview">
+    <div>
+      <span class="field-cap">Free label slots</span><br>
+      <span class="digits lg" id="p-free"></span>
+      <div class="poolbar" id="p-bar" aria-hidden="true"><i class="lab"></i><i class="res"></i></div>
+      <div class="legend" id="p-legend"></div>
+    </div>
+    <div><span class="field-cap">Videos with all labels</span><br><span class="digits lg" id="p-items"></span></div>
+    <div><span class="field-cap">Krippendorff's α</span><div class="alpha"><div><b id="a-full">–</b></div></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Main-run links</h2></div>
+    <form class="create" id="f-form" autocomplete="off">
+      <input type="number" id="f-n" min="1" required placeholder="Videos" aria-label="Number of videos">
+      <input type="text" id="f-name" required placeholder="Labeler email" aria-label="Labeler email or name" title="Needed so a person never gets the same video twice across their links">
+      <button class="btn primary" type="submit">Create link</button>
+    </form>
+    <div class="table-wrap"><table class="t" id="links-full"></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Labels per person</h2></div>
+    <p class="muted">All of a person's main-run links together. Total counts every label they gave, including test videos
+      mixed into their links and any video they labeled twice.</p>
+    <div class="table-wrap"><table class="t" id="people"></table></div>
+  </section>
+</main>
+<script src="/static/admin.js"></script>
+</body>
+</html>

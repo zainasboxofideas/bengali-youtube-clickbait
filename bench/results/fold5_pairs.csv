@@ -1,0 +1,19 @@
+comparison,model_a,model_b,diff_macro_f1,ci_low,ci_high
+rubric_lr - direct_tuned,typesafe/jev-1.16,typesafe/jev-1.16,0.029631692217806482,-0.0072112479091743205,0.06704100673557303
+rubric_lr - direct_tuned,google/gemini-decision-2,google/gemini-decision-2,0.035085806745278836,0.014181390923741611,0.060704472605306266
+rubric_lr - direct_tuned,openai/gpt-6-luna-decisions,openai/gpt-6-luna-decisions,0.03481028491430349,0.008228648150496894,0.07935609713016992
+rubric_lr - direct_tuned,liquid/d1.3,liquid/d1.3,0.04204524531789,0.005662712328866293,0.10373181899004041
+rubric_lr - direct_tuned,microsoft/microsoft-decision-1.1,microsoft/microsoft-decision-1.1,0.02217180454099421,0.0005600940130152472,0.04957178491903336
+rubric_lr - direct_tuned,perplexity/pplx-decider-v1.2,perplexity/pplx-decider-v1.2,-0.009461788698217344,-0.04144754601575524,0.03326802047715137
+rubric_lr - direct_tuned,google/gemini-3.1-pro-preview,google/gemini-3.1-pro-preview,-0.026634480965430196,-0.06561989642708202,0.009259852212965422
+rubric_lr - direct_tuned,google/gemini-3.1-flash-lite,google/gemini-3.1-flash-lite,0.0290556725394574,0.009172277938187057,0.050822476374923084
+rubric_lr - direct_tuned,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,0.030637983894697296,-0.006887315797816157,0.09859425679454971
+rubric_lr - direct_tuned,openai/gpt-6-luna,openai/gpt-6-luna,0.034586142511485174,0.009770383688493544,0.06269061362131405
+rubric_lr - direct_tuned,qwen/qwen3-vl-235b-a22b-instruct,qwen/qwen3-vl-235b-a22b-instruct,-0.08731515129532619,-0.13126835562414757,-0.04311606684936918
+rubric_lr - direct_tuned,google/gemma-4-31b-it,google/gemma-4-31b-it,0.007824091489864626,-0.017725600394535152,0.03422715096894147
+decision - generative (direct_tuned),openai/gpt-6-luna-decisions,openai/gpt-6-luna,-0.026977387178831025,-0.0574765239475965,0.0011228438585035967
+decision - generative (rubric_lr),openai/gpt-6-luna-decisions,openai/gpt-6-luna,-0.026753244776012708,-0.0562768791586231,0.00808033516127087
+decision - generative (direct_tuned),google/gemini-decision-2,google/gemini-3.1-pro-preview,0.005093185140777057,-0.025505422595393856,0.03354807558863506
+decision - generative (rubric_lr),google/gemini-decision-2,google/gemini-3.1-pro-preview,0.06681347285148609,0.035195333995903334,0.09965415751241997
+decision - generative (direct_tuned),google/gemini-decision-2,google/gemini-3.1-flash-lite,0.02207754258981698,-0.023200414893476566,0.05047054073074711
+decision - generative (rubric_lr),google/gemini-decision-2,google/gemini-3.1-flash-lite,0.028107676795638414,-0.013848231596548863,0.04979700349455656

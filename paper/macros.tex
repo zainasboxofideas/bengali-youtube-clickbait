@@ -1,0 +1,30 @@
+% macros.tex -- notation and placeholder macros for main.tex
+% ---------------------------------------------------------------------------
+% Placeholders. Everything wrapped in \pending{} is NOT a result yet; it renders
+% in red so it cannot be missed. Search main.tex for "\pending" before submission.
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+% A number that still has to come from a result file (prints a red dash-box).
+\newcommand{\tbd}{\textcolor{red}{\rule{0pt}{1.6ex}--.---}}
+% Something the PI has to decide or supply.
+\newcommand{\pitodo}[1]{\textcolor{red}{\textbf{[PI: #1]}}}
+% A citation that could not be verified (never replaced by an invented reference).
+\newcommand{\citeneeded}[1]{\textcolor{red}{[citation needed: #1]}}
+
+% ---------------------------------------------------------------------------
+% Names used consistently throughout
+\newcommand{\dataset}{BYTC-5K}                 % working name; PI to confirm (see NOTES_FOR_PI.md)
+\newcommand{\rubricversion}{v1.1}
+\newcommand{\feat}[1]{\texttt{\detokenize{#1}}} % rubric feature names in monospace
+
+% ---------------------------------------------------------------------------
+% Notation (Dawid--Skene and rubric classifier)
+\newcommand{\nitems}{N}           % videos
+\newcommand{\nlab}{J}             % labelers
+\newcommand{\sens}{\alpha}        % labeler sensitivity
+\newcommand{\spec}{\beta}         % labeler specificity
+\newcommand{\prev}{\pi}           % prevalence of clickbait
+\newcommand{\post}{T}             % posterior P(clickbait | labels)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbb{1}}
+\DeclareMathOperator*{\argmax}{arg\,max}

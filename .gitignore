@@ -1,0 +1,47 @@
+# secrets
+.env
+.env.*
+*.pem
+.claude/settings.local.json
+
+# data: raw files, label backups (labeler emails), check videos, thumbnails, transcripts — never commit
+data/*
+!data/splits/
+# labeling site: live DB (labeler emails) and personal links
+labeling_site/*.sqlite3
+labeling_site/*.sqlite3-*
+labeling_site/.test_links.txt
+labeling_site/final_pool.csv
+# built HF release and deploy bundle (the dataset lives on Hugging Face)
+release/*
+!release/hf_card.md
+
+# regenerable benchmark caches and features (results tables are kept)
+bench/results/decisions/
+bench/results/generative/
+bench/results/generative_dropped/
+bench/results/thumb_features/
+bench/results/text_features/
+bench/results/*_predictions*.csv
+bench/results/*.log
+bench/results/*.err
+
+# paper build outputs
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.xdv
+
+# misc
+*.log
+__pycache__/
+*.pyc
+.venv/
+.impeccable/
+
+# labeling-site credentials and internal check videos (never commit)
+labeling_site/.*token*
+labeling_site/test_set*.csv
+*.stderr
