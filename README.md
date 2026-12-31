@@ -1,6 +1,6 @@
-# BanglaTubeBait: Bengali YouTube clickbait dataset and benchmark
+# BanglaYouTubeBait: Bengali YouTube clickbait dataset and benchmark
 
-Code, rubric, prompts and model outputs for the paper *BanglaTubeBait: a multimodal Bengali YouTube clickbait
+Code, rubric, prompts and model outputs for the paper *BanglaYouTubeBait: a multimodal Bengali YouTube clickbait
 dataset with content-aware labels and a benchmark of decision models*.
 
 The dataset itself (5,000 videos, thumbnails, titles, transcripts, metadata, 15,000 labels, Dawid–Skene

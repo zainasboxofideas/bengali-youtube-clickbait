@@ -2,7 +2,7 @@
 language:
 - bn
 license: cc-by-nc-4.0
-pretty_name: BanglaTubeBait
+pretty_name: BanglaYouTubeBait
 size_categories:
 - 1K<n<10K
 task_categories:
@@ -31,7 +31,7 @@ configs:
     path: data/labelers.parquet
 ---
 
-# BanglaTubeBait
+# BanglaYouTubeBait
 
 5,000 Bengali YouTube videos, each labeled **clickbait / not clickbait** by 3 independent human labelers who had
 the title, thumbnail and transcript available, with the title, thumbnail image, transcript and metadata of every
@@ -132,8 +132,8 @@ descriptions are reproduced as published and may contain contact details that cr
 ## Citation
 
 ```bibtex
-@misc{banglatubebait_2026,
-  title        = {{BanglaTubeBait}: a multimodal {Bengali} {YouTube} clickbait dataset},
+@misc{banglayoutubebait_2026,
+  title        = {{BanglaYouTubeBait}: a multimodal {Bengali} {YouTube} clickbait dataset},
   author       = {Zaina, Maryam and Jani, Md. Rafsan},
   year         = {2026},
   publisher    = {Hugging Face},
