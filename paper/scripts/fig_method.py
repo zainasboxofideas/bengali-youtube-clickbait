@@ -53,7 +53,7 @@ head(17.8, 28.1, "Direct question", 7.6)
 head(17.8, 26.6, "\u201cIs this video clickbait?\u201d, with the definition and\nboth checks summarized", 6.3, TEXT2, linespacing=1.2)
 
 box(17.0, 1.0, 27.0, 22.3, "#ffffff")
-head(17.8, 22.6, "Rubric: ten yes/no questions (fixed in advance)", 7.6)
+head(17.8, 22.6, r"Rubric: ten yes/no questions; answers $\mathbf{x}$", 7.6)
 groups = [("Check 1  \u00b7  thumbnail vs. content", FILL["thumb"], BLUE, FEATS[0:4]),
           ("Check 2  \u00b7  title vs. content", FILL["title"], RED, FEATS[4:8]),
           ("Context  \u00b7  not clickbait on its own", "#fdf3e1", "#f2b33d", FEATS[8:10])]
@@ -80,25 +80,22 @@ ax.plot([15.3, 15.3], [12.0, 12.0], color=TEXT2)
 head(47.6, 30.0, "Predictors", 7.2, TEXT2)
 box(47.6, 23.2, 21.9, 5.6, "#ffffff")
 head(48.4, 28.1, "Direct", 7.4)
-head(48.4, 26.6, "cutoff 0.5, or a cutoff tuned on\ntraining videos", 6.3, TEXT2, linespacing=1.2)
+head(48.4, 26.6, r"clickbait if $P(\mathrm{clickbait})$ ≥ 0.5," "\n" "or a cutoff tuned on training videos", 6.3, TEXT2, linespacing=1.2)
 box(47.6, 15.8, 21.9, 6.2, "#ffffff")
 head(48.4, 21.3, "Any feature (literal rule)", 7.4)
-head(48.4, 19.8, "clickbait if any of the eight\ndeception features \u2265 0.5", 6.3, TEXT2, linespacing=1.2)
+head(48.4, 19.8, r"clickbait if any of the eight" "\n" r"deception answers in $\mathbf{x}$ ≥ 0.5", 6.3, TEXT2, linespacing=1.2)
 box(47.6, 3.6, 21.9, 11.0, "#fbf3f3", ec=RED, lw=0.9)
 head(48.4, 13.9, "Rubric classifier", 7.6)
 ax.text(48.4, 11.6, r"$P(\mathrm{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^{\top}\mathbf{x})$", fontsize=7.2,
         color=TEXT, va="top")
-head(48.4, 9.1, "logistic regression on the ten answer\nprobabilities: 11 parameters, trained\n"
-     "on a few hundred labeled videos;\ncalibrated, interpretable coefficients", 6.3, TEXT2, linespacing=1.2)
+head(48.4, 9.1, r"logistic regression on $\mathbf{x}$, the ten answer" "\n" "probabilities: 11 parameters, trained\non a few hundred labeled videos;\ncalibrated, interpretable coefficients", 6.3, TEXT2, linespacing=1.2)
 box(47.6, 0.3, 21.9, 2.5, FILL["in"], ls=(0, (3, 2)))
 ax.text(58.55, 1.55, "human majority labels (training folds)", fontsize=6.2, color=TEXT2, ha="center", va="center")
 arrow(58.55, 2.85, 58.55, 3.55, ls="-")
 
 arrow(44.1, 26.5, 47.5, 26.5)
-ax.text(45.8, 27.0, "p(yes)", fontsize=6.2, color=TEXT2, ha="center", va="bottom")
 ax.plot([44.1, 45.8], [11.5, 11.5], color=TEXT2, lw=0.8)
 ax.plot([45.8, 45.8], [9.0, 18.9], color=TEXT2, lw=0.8)
 arrow(45.8, 18.9, 47.5, 18.9)
 arrow(45.8, 9.0, 47.5, 9.0)
-ax.text(45.05, 14.0, "10 \u00d7 p(yes)", fontsize=6.2, color=TEXT2, ha="center", va="center", rotation=90)
 save(fig, "method")

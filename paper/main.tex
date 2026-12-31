@@ -157,7 +157,7 @@ The benchmark rubric (\cref{fig:rubric}) regroups the labelers' rules into two c
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method.pdf}
-\caption{Benchmark overview. Each LLM receives the title, thumbnail and transcript and answers two separate requests: the direct question, and the ten rubric questions, grouped into a thumbnail check, a title check and two context questions. Each request returns probabilities, which three predictors turn into a decision. The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
+\caption{Benchmark overview. Each LLM receives the title, thumbnail and transcript and answers two separate requests: the direct question, and the ten rubric questions, grouped into a thumbnail check, a title check and two context questions. The direct question returns $P(\text{clickbait})$, and the rubric returns $\mathbf{x}$, the probability of \emph{yes} for each of its ten questions. Three predictors turn these into a decision; the rubric classifier is a logistic regression on $\mathbf{x}$, trained on human majority labels.}
 \label{fig:rubric}
 \end{figure*}
 
