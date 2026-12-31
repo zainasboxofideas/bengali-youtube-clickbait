@@ -51,8 +51,8 @@ Clickbait on video platforms is a mismatch between packaging and product. A view
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/examples.pdf}
-\caption{Three videos from \dataset{}, with each title as published (channel names removed) and in English translation. Labelers judged each one with the transcript available; models receive the title, thumbnail and transcript. All probabilities come from one decision model, Gemini Decision 2. $P(\text{is this clickbait})$ is its answer when asked directly. The bars are its probability of \emph{yes} to each of the ten rubric questions, colored by check and hatched per question as in the legend. $P(\text{is this clickbait} \mid \text{rubric scores})$ is the rubric classifier, a logistic regression trained on human labels that reads those ten answers (\cref{sec:method}); the tick marks 0.5, and red or blue shows which side of it the probability falls. Left: the thumbnail and title promise danger that the video never shows. Middle: asked directly, the model says clickbait (0.80), but its answers to the ten questions find nothing misleading except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
+\input{figures/examples_table.tex}
+\caption{Three videos from \dataset{}, with each title as published (channel names removed) and in English translation. Labelers judged each one with the transcript available; models receive the title, thumbnail and transcript. All probabilities come from one decision model, Gemini Decision 2. $P(\text{clickbait})$ is its answer when asked directly whether the video is clickbait. The bars, $\mathbf{x}$, are its probability of \emph{yes} to each of the ten rubric questions, colored by check and hatched per question as in the legend. The last row is the rubric classifier of \cref{fig:rubric}: a logistic regression, trained on human labels, that turns these ten probabilities into $P(\text{clickbait}\mid\mathbf{x})$. A probability of 0.5 or more means clickbait. Left: the thumbnail and title promise danger that the video never shows. Middle: asked directly, the model says clickbait (0.80), but its answers to the ten questions find nothing misleading except a composite thumbnail image, and the rubric classifier agrees with the labelers (0.11). Right: a sensational style without deception, which the guidelines do not count as clickbait.}
 \label{fig:examples}
 \end{figure*}
 
@@ -154,7 +154,7 @@ The benchmark rubric (\cref{fig:rubric}) regroups the labelers' rules into two c
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/method.pdf}
-\caption{Benchmark overview. Each LLM receives the title, thumbnail and transcript and answers two separate requests: the direct question, and the ten rubric questions (wording abbreviated), grouped into a thumbnail check, a title check and two context questions. Each request returns probabilities, which three predictors turn into a decision. The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
+\caption{Benchmark overview. Each LLM receives the title, thumbnail and transcript and answers two separate requests: the direct question, and the ten rubric questions, grouped into a thumbnail check, a title check and two context questions. Each request returns probabilities, which three predictors turn into a decision. The rubric classifier is a logistic regression on the ten answer probabilities, trained on human majority labels.}
 \label{fig:rubric}
 \end{figure*}
 

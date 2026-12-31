@@ -1,32 +1,35 @@
-"""Figure: three dataset videos with thumbnail, translated title, content, human votes and Gemini Decision 2 answers.
+"""Figure 1: three dataset videos, typeset as a LaTeX table (figures/examples_table.tex).
 
-Non-sensitive examples chosen by hand (travel / sports / lifestyle). Titles and content lines are English translations
-of the Bengali title and of the labelers' summary (native-speaker check pending).
+Only the thumbnails, the three rubric bar charts and the legend swatches are images; every word and number is
+LaTeX. Non-sensitive examples chosen by hand (travel / sports / lifestyle). English titles and content lines are
+translations of the Bengali title and of the labelers' summary (native-speaker check pending). The Bengali titles
+are set by XeTeX in Noto Sans Bengali (scripts/fonts, SIL Open Font License).
     ../.venv/bin/python paper/scripts/fig_examples.py
 """
-import textwrap
-from pathlib import Path
+import re
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import pandas as pd
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
-from style import FEATS, GROUPS, QUESTION, RES, ROOT, TEXT, TEXT2, feature_style, save, setup
+from style import FEATS, FIG, GROUPS, QUESTION, RES, ROOT, feature_style, setup
 
 setup()
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "hatch.linewidth": 0.5})
-BLUE, RED, GRAYBAR = "#1f6fd1", "#d93a3b", "#e6e6e6"
+# tick labels in Latin Modern Sans, the font LaTeX uses for the table text (scripts/fonts, GUST Font License)
+font_manager.fontManager.addfont(str(ROOT / "paper/scripts/fonts/lmsans10-regular.otf"))
+plt.rcParams.update({"font.family": "Latin Modern Sans", "font.size": 8,
+                     "hatch.linewidth": 0.5})
 EX = [
-    ("X7D53AQmzkk", "Clickbait (3 of 3)",
+    ("X7D53AQmzkk",
      "The fight to survive 24 hours on a terrifying island | Living on an island for 24 hrs challenge",
      "A couple's relaxed island holiday: swimming with turtles, a drone tour, lunch on the beach, sandcastles. "
      "No shipwreck, fire or fight to survive."),
-    ("DGF-NDR9pZM", "Not clickbait (0 of 3)",
+    ("DGF-NDR9pZM",
      "Did Inter Milan hand Real Madrid the night at the Bernab\u00e9u themselves?",
      "Analysis of Real Madrid 2\u20131 Inter: both Madrid goals followed Inter errors, and the video goes through "
      "each one. Thumbnail text: \u201cAt the Bernab\u00e9u, more mistakes than goals!\u201d"),
-    ("HUQHAFIgvAA", "Not clickbait (0 of 3)",
+    ("HUQHAFIgvAA",
      "The only resort on a lonely hill in Bandarban | Ekhaitong Valley | Beware! Not for everyone",
      "A trek to a remote hilltop resort with no electricity or road; the route, costs, food and view are shown. "
      "Thumbnail text: \u201cIn Bangladesh: one hill, one resort!\u201d"),
@@ -35,117 +38,99 @@ EX = [
 BN = {"X7D53AQmzkk": "ভয়ংকর দ্বীপে ২৪ ঘণ্টা বেঁচে থাকার লড়াই | Living On A Island For 24 Hrs Challenge",
       "DGF-NDR9pZM": "ইন্টার মিলান নিজ হাতে বার্নাব্যুর রাতটা রিয়াল মাদ্রিদকে উপহার দিয়েছে?",
       "HUQHAFIgvAA": "বান্দারবানে নির্জন পাহাড়ে একটাই রিসোর্ট | Ekhaitong Valley | সাবধান ! সবার জন্য না"}
-BN_FONT = Path(__file__).parent / "fonts/NotoSansBengali-Regular.ttf"   # SIL Open Font License
-
-
-def bengali(text, width_in, pt, dpi=600):
-    """Render a Bengali title with proper shaping (Pillow + raqm), wrapped to width_in inches; Bengali words use
-    Noto Sans Bengali, other words (Latin, '|') use DejaVu Sans like the rest of the figure. Returns an RGBA image."""
-    from matplotlib import font_manager
-    px = round(pt / 72 * dpi)
-    bn = ImageFont.truetype(str(BN_FONT), px, layout_engine=ImageFont.Layout.RAQM)
-    la = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), round(px * 0.86), layout_engine=ImageFont.Layout.RAQM)
-    pick = lambda w: bn if any("\u0980" <= ch <= "\u09ff" for ch in w) else la
-    space, maxw = la.getlength(" "), width_in * dpi
-    lines, cur, x = [], [], 0.0
-    for w in text.split():
-        wl = pick(w).getlength(w)
-        if cur and x + space + wl > maxw:
-            lines.append(cur); cur, x = [], 0.0
-        x = x + (space if cur else 0) + wl
-        cur.append(w)
-    lines.append(cur)
-    lh = round(px * 1.55)
-    img = Image.new("RGBA", (round(maxw), lh * len(lines) + round(px * 0.5)), (255, 255, 255, 0))
-    d = ImageDraw.Draw(img)
-    for i, ws in enumerate(lines):
-        x = 0.0
-        for w in ws:
-            f = pick(w)
-            d.text((x, i * lh + round(px * 1.15)), w, font=f, fill=(25, 25, 25, 255), anchor="ls")
-            x += f.getlength(w) + space
-    return img
-
 
 L = pd.read_csv(ROOT / "data/labeled/labeled_3x_2026-12-30.csv").set_index("video_id")
 P = pd.read_csv(RES / "decisions_predictions.csv")
 P = P[P.model == "google/gemini-decision-2"]
 
-fig = plt.figure(figsize=(7.0, 6.4))
-LEFT, gapx = 0.155, 0.022
-W = (1 - LEFT - 2 * gapx) / 3
-ROWS = {"thumb": (0.78, 0.215), "label": (0.737, 0.034), "bn": (0.655, 0.075), "title": (0.592, 0.07),
-        "video": (0.47, 0.1), "probs": (0.437, 0.03), "bars": (0.262, 0.16), "final": (0.215, 0.03)}
-hdr = fig.add_axes([0, 0, LEFT - 0.01, 1]); hdr.set_axis_off(); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
-for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("bn", "Title\n(Bengali)"), ("title", "Title\n(translated)"),
-                 ("video", "What the\nvideo shows"), ("probs", "P(is this clickbait)"), ("bars", "P(yes) for each\nrubric question"),
-                 ("final", "P(is this clickbait\n| rubric scores)")):
-    y0, h = ROWS[key]
-    mid = key in ("probs", "final")
-    hdr.text(0.0, y0 + h / 2 if mid else y0 + h - 0.004, lab, fontsize=6.6, color=TEXT if mid or key == "bars" else TEXT2,
-             va="center" if mid else "top", linespacing=1.2)
-for k, (vid, verdict, title, content) in enumerate(EX):
-    x0 = LEFT + k * (W + gapx)
-    p = P[P.video_id == vid].set_index("method").p_clickbait
-    votes = L.loc[vid, ["label_1", "label_2", "label_3"]].astype(int).tolist()
-    col = RED if sum(votes) >= 2 else BLUE
-    y0, h = ROWS["thumb"]
-    ax = fig.add_axes([x0, y0, W, h]); ax.set_axis_off()
-    ax.imshow(Image.open(ROOT / f"data/thumbnails/{vid}.jpg").convert("RGB").resize((640, 360)), aspect="auto")
-    y0, h = ROWS["label"]
-    t = fig.add_axes([x0, y0, W, h]); t.set_axis_off(); t.set_xlim(0, W * 7.0); t.set_ylim(0, h * 5.0)
-    t.add_patch(FancyBboxPatch((0, 0.02), 1.15, 0.18, boxstyle="round,pad=0,rounding_size=0.05", fc=col, ec="none"))
-    t.text(0.07, 0.11, verdict, color="white", fontsize=6.8, va="center")
-    for j, v in enumerate(votes):
-        t.add_patch(Circle((1.32 + j * 0.15, 0.11), 0.055, fc=RED if v else BLUE, ec="none"))
-    y0, h = ROWS["bn"]
-    t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
-    im = bengali(BN[vid], W * 7.0, 6.6)
-    t.imshow(im, extent=(0, im.width, im.height, 0)); t.set_xlim(0, im.width)
-    t.set_ylim(h * 6.4 * 600, 0)
-    for key, txt, size, wrap in (("title", title, 6.8, 40), ("video", content, 6.3, 41)):
-        y0, h = ROWS[key]
-        t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
-        t.text(0, 1, "\n".join(textwrap.wrap(txt, wrap)), fontsize=size, color=TEXT, va="top", linespacing=1.3,
-               transform=t.transAxes)
-    for key, val in (("probs", p["direct"]), ("final", p["rubric_lr"])):
-        y0, h = ROWS[key]
-        t = fig.add_axes([x0, y0, W, h]); t.set_axis_off(); t.set_xlim(0, 1); t.set_ylim(0, 1)
-        t.text(0, 0.5, f"{val:.2f}", fontsize=7.6, color=TEXT, va="center", fontweight="bold")
-        t.add_patch(Rectangle((0.16, 0.3), 0.8, 0.4, facecolor="#ececec", edgecolor="none"))
-        t.add_patch(Rectangle((0.16, 0.3), 0.8 * val, 0.4, facecolor=RED if val >= 0.5 else BLUE, edgecolor="none"))
-        t.plot([0.56, 0.56], [0.18, 0.82], color=TEXT, lw=0.6)
-        t.text(0.56, 0.95, "0.5", fontsize=5, color=TEXT2, ha="center", va="bottom")
-    y0, h = ROWS["bars"]
-    b = fig.add_axes([x0, y0, W, h])
+
+def tex(s):
+    """Escape plain text for LaTeX and use LaTeX quotes and dashes."""
+    s = s.replace("\\", r"\textbackslash{}").replace("&", r"\&").replace("%", r"\%").replace("#", r"\#")
+    s = s.replace("|", r"\textbar{}").replace("\u201c", "``").replace("\u201d", "''").replace("\u2013", "--")
+    return s
+
+
+def bengali(s):
+    """Wrap each run of Bengali script in {\\bn ...}; Latin words stay in the paper's font."""
+    return re.sub(r"[\u0980-\u09ff][\u0980-\u09ff\s!?]*[\u0980-\u09ff!?]|[\u0980-\u09ff]",
+                  lambda m: r"{\bn " + m.group(0) + "}", tex(s))
+
+
+def bars(p, k):
+    fig, b = plt.subplots(figsize=(2.05, 0.95))
     xs, x = [], 0.0
-    for g, fs in GROUPS:
-        for f in fs:
+    for _, fs in GROUPS:
+        for _ in fs:
             xs.append(x); x += 1
         x += 0.6
     for xi, f in zip(xs, FEATS):
         face, edge, hatch = feature_style(f)
         b.bar(xi, p[f"feature:{f}"], width=0.86, color=face, edgecolor=edge, hatch=hatch, linewidth=0.6, zorder=3)
-    b.set_xlim(-0.7, xs[-1] + 0.7)
-    b.set_ylim(0, 1)
-    b.set_xticks([])
-    b.set_yticks([0, 0.5, 1], ["0", "0.5", "1"] if k == 0 else ["", "", ""], fontsize=6)
-    b.grid(axis="y", color="#d0d0d0", linestyle=":", linewidth=0.6, zorder=0)
-    b.grid(axis="x", visible=False)
+    b.set_xlim(-0.7, xs[-1] + 0.7); b.set_ylim(0, 1); b.set_xticks([])
+    b.set_yticks([0, 0.5, 1], ["0", "0.5", "1"], fontsize=7)
+    b.grid(axis="y", color="#d0d0d0", linestyle=":", linewidth=0.6, zorder=0); b.grid(axis="x", visible=False)
     for sp in ("top", "right"):
         b.spines[sp].set_visible(False)
-    b.spines["left"].set_linewidth(0.6)
-    b.spines["bottom"].set_linewidth(0.6)
-    b.tick_params(axis="y", length=2, width=0.6)
+    for sp in ("left", "bottom"):
+        b.spines[sp].set_linewidth(0.6)
+    b.tick_params(axis="y", length=2, width=0.6, pad=1.5)
+    fig.savefig(FIG / f"examples_bars_{k}.pdf", bbox_inches="tight", pad_inches=0.01)
+    plt.close(fig)
 
-# legend: one column per check, bold header, one sentence per question (Terminal-Bench Fig. 8 style)
-lg = fig.add_axes([LEFT, 0.0, 1 - LEFT, 0.2]); lg.set_axis_off(); lg.set_xlim(0, 3); lg.set_ylim(0, 5.4)
-for c, (g, fs) in enumerate(GROUPS):
-    lg.text(c * 1.03, 5.15, g, fontsize=6.6, fontweight="bold", color=TEXT, va="center")
-    for i, f in enumerate(fs):
-        face, edge, hatch = feature_style(f)
-        y = 4.25 - i * 1.2
-        lg.add_patch(Rectangle((c * 1.03, y - 0.3), 0.075, 0.6, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.6))
-        lg.text(c * 1.03 + 0.1, y, "\n".join(textwrap.wrap(QUESTION[f], 37)), fontsize=6, color=TEXT, va="center",
-                linespacing=1.1)
-save(fig, "examples")
+
+def swatch(f):
+    face, edge, hatch = feature_style(f)
+    fig = plt.figure(figsize=(0.16, 0.12)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_axis_off()
+    ax.add_patch(plt.Rectangle((0.03, 0.03), 0.94, 0.94, facecolor=face, edgecolor=edge, hatch=hatch, lw=0.6))
+    fig.savefig(FIG / f"examples_key_{f}.pdf"); plt.close(fig)
+
+
+rows = {k: [] for k in ("thumb", "label", "bn", "en", "video", "direct", "bars", "rubric")}
+for k, (vid, title, content) in enumerate(EX, 1):
+    p = P[P.video_id == vid].set_index("method").p_clickbait
+    votes = int(L.loc[vid, ["label_1", "label_2", "label_3"]].astype(int).sum())
+    Image.open(ROOT / f"data/thumbnails/{vid}.jpg").convert("RGB").resize((640, 360), Image.LANCZOS) \
+        .save(FIG / f"examples_thumb_{k}.jpg", quality=90)
+    bars(p, k)
+    rows["thumb"].append(rf"\raisebox{{\dimexpr-\height+1.6ex\relax}}{{\includegraphics[width=\linewidth]{{figures/examples_thumb_{k}.jpg}}}}")
+    rows["label"].append(("Clickbait" if votes >= 2 else "Not clickbait") + f" ({votes} of 3 labelers)")
+    rows["bn"].append(bengali(BN[vid]))
+    rows["en"].append(tex(title))
+    rows["video"].append(tex(content))
+    rows["direct"].append(f"{p['direct']:.2f}")
+    rows["bars"].append(rf"\raisebox{{\dimexpr-\height+1.6ex\relax}}{{\includegraphics[width=\linewidth]{{figures/examples_bars_{k}.pdf}}}}")
+    rows["rubric"].append(f"{p['rubric_lr']:.2f}")
+for f in FEATS:
+    swatch(f)
+
+HEAD = {"thumb": "Thumbnail", "label": "Human labels", "bn": "Title (Bengali)", "en": "Title (English)",
+        "video": "What the video shows", "direct": r"$P(\text{clickbait})$, asked directly",
+        "bars": r"$\mathbf{x}$: $P(\text{yes})$ for each of the ten rubric questions",
+        "rubric": r"$P(\text{clickbait}\mid\mathbf{x})$ \newline $=\sigma(w_0+\mathbf{w}^{\top}\mathbf{x})$"}
+out = [r"% generated by scripts/fig_examples.py; do not edit",
+       r"\font\bn=""[scripts/fonts/NotoSansBengali-Regular.ttf]/OT:script=beng;language=BEN"" at 8.4pt",
+       r"\footnotesize\sffamily\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}",
+       r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.145\textwidth}"
+       r"*{3}{>{\raggedright\arraybackslash}p{0.266\textwidth}}@{}}", r"\toprule"]
+for key in rows:
+    sep = r"\\[4pt]" if key in ("thumb", "video", "bars") else r"\\[1.5pt]"
+    out.append((HEAD[key] if key in ("direct", "bars", "rubric") else r"\textit{" + HEAD[key] + "}") + " & " + " & ".join(rows[key]) + sep)
+    if key == "video":
+        out.append(r"\midrule")
+out.append(r"\bottomrule\end{tabular}")
+# legend: one column per check, one sentence per rubric question
+out += [r"\par\medskip\scriptsize\hyphenpenalty=10000", r"\begin{tabular}{@{}p{0.145\textwidth}*{3}{>{\raggedright\arraybackslash\hangindent=1.15em\hangafter=1}p{0.266\textwidth}}@{}}",
+        " & " + " & ".join(rf"\textbf{{{g}}}" for g, _ in GROUPS) + r"\\[1pt]"]
+for i in range(4):
+    cells = []
+    for _, fs in GROUPS:
+        if i < len(fs):
+            cells.append(rf"\makebox[1.15em][l]{{\includegraphics[height=1.6ex]{{figures/examples_key_{fs[i]}.pdf}}}}"
+                         + tex(QUESTION[fs[i]]))
+        else:
+            cells.append("")
+    out.append(" & " + " & ".join(cells) + r"\\[1pt]")
+out.append(r"\end{tabular}")
+(FIG / "examples_table.tex").write_text("\n".join(out) + "\n")
+print("wrote", FIG / "examples_table.tex")
