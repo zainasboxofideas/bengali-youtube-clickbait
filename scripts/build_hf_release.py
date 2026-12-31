@@ -99,7 +99,7 @@ def main():
     save(A, out / "data/annotations.parquet")
 
     P = pd.read_csv(lab / f"ds_{date}_labelers.csv").rename(columns={"sens": "sensitivity", "spec": "specificity"})
-    P = P.drop(columns=["test_n", "test_acc"])  # scores on the internal check videos, which are not released
+    P = P.drop(columns=["test_n", "test_acc"], errors="ignore")  # scores on the internal check videos, which are not released
     save(P, out / "data/labelers.parquet")
 
     shutil.copy(ROOT / "release/hf_card.md", out / "README.md")

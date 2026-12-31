@@ -10,6 +10,11 @@ with the fitted labeler parameters, and compare accuracy against the answer key.
 
     ../.venv/bin/python scripts/aggregate_labels.py data/label_backups/labels_<ts>.sqlite3 data/labeled/<date>
 
+Released-only mode (what the paper and the Hugging Face release use): fit on exactly the 15,000 released labels
+(5,000 videos x 3), so anyone can reproduce the posterior from the public data. No test-video columns.
+
+    ../.venv/bin/python scripts/aggregate_labels.py --released data/labeled/labels_long_anon_<date>.csv data/labeled/ds_<date>
+
 Writes <out>_aggregated.csv (one row per fully labeled dataset video), <out>_labelers.csv (anonymous codes)
 and prints a summary. Labeler codes come from data/label_backups/labeler_codes_*.json (private mapping);
 new people get new codes, which are added to that mapping.
@@ -92,7 +97,32 @@ def posterior(labels, par, pi):
     return 1 / (1 + np.exp(b - a))
 
 
+def released(long_csv, out):
+    """Fit Dawid-Skene on the released labels only (long format: video_id, labeler, label)."""
+    L = pd.read_csv(long_csv, usecols=["video_id", "labeler", "label"])
+    assert len(L) == 15000 and L.video_id.nunique() == 5000 and (L.groupby("video_id").size() == 3).all()
+    post, par, pi = dawid_skene(L.rename(columns={"video_id": "item", "labeler": "worker", "label": "y"}))
+    agg = L.groupby("video_id").label.sum().rename("n_clickbait").to_frame()
+    agg["majority"] = (agg.n_clickbait >= 2).astype(int)
+    agg["p_ds"] = post.loc[agg.index].round(4)
+    agg["ds_label"] = (agg.p_ds >= 0.5).astype(int)
+    agg["changed"] = (agg.ds_label != agg.majority).astype(int)
+    agg.reset_index().to_csv(f"{out}_aggregated.csv", index=False)
+    cnt = L.groupby("labeler").agg(labels=("label", "size"), cb_rate=("label", "mean"))
+    P = par.join(cnt).sort_values("labels", ascending=False)
+    P["balanced_acc"] = (P.sens + P.spec) / 2
+    P.round(3).to_csv(f"{out}_labelers.csv", index_label="labeler")
+    ch = agg[agg.changed == 1]
+    print(f"released labels: {len(L)} on {len(agg)} videos, {len(P)} labelers; prevalence (DS): {pi:.3f}")
+    print(f"majority clickbait: {agg.majority.mean():.3f}; DS clickbait: {agg.ds_label.mean():.3f}")
+    print(f"labels changed by DS: {len(ch)} ({len(ch) / len(agg):.1%}); majority->clickbait "
+          f"{int((ch.ds_label == 1).sum())}, majority->not {int((ch.ds_label == 0).sum())}; "
+          f"by n_clickbait {ch.n_clickbait.value_counts().sort_index().to_dict()}")
+
+
 def main():
+    if sys.argv[1] == "--released":
+        return released(sys.argv[2], sys.argv[3])
     db, out = Path(sys.argv[1]), sys.argv[2]
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     L = pd.read_sql("""SELECT i.video_id, i.in_pool, i.answer_label, lb.person_key, lb.id link, l.label

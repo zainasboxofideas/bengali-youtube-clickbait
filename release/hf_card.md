@@ -67,7 +67,8 @@ alone makes a video clickbait. Labelers were guided by four kinds of clickbait: 
 - `label`: **majority vote** of the 3 labels (1 = clickbait). `n_clickbait`: number of labelers (0–3) who said
   clickbait. `unanimous`: 1 if all 3 agreed.
 - `dawid_skene_p_clickbait`, `dawid_skene_label`: posterior and label from a two-coin Dawid–Skene model that
-  weights labelers by estimated reliability. It differs from the majority vote on 65 videos (1.3%).
+  weights labelers by estimated reliability, fitted on the 15,000 labels in this release only (reproducible with
+  `scripts/aggregate_labels.py --released`). It differs from the majority vote on 112 videos (2.2%).
 - `label_1..3`, `labeler_1..3`, `seconds_1..3`: the individual labels in the order given, anonymous labeler
   codes (`L01`…), and seconds spent.
 - `gemini_label`, `gemini_p_clickbait`: a Gemini 2.5 Flash pre-screen from title + thumbnail only, used to
