@@ -35,7 +35,7 @@ def head(x, y, s, size=7.6, color=TEXT, **kw):
 # --- column 1: inputs
 head(0.5, 30.0, "Model inputs", 7.2, TEXT2)
 box(0.5, 18.2, 13.5, 10.6, FILL["in"])
-im = Image.open(ROOT / "data/thumbnails/qWjno7YLXF0.jpg").convert("RGB").resize((320, 180))
+im = Image.open(ROOT / "data/thumbnails/X7D53AQmzkk.jpg").convert("RGB").resize((320, 180))
 ax.imshow(im, extent=(1.3, 13.2, 21.0, 27.7), zorder=3)
 head(1.3, 20.8, "Thumbnail, full size,\nincl. text written on it", 6.3, TEXT, linespacing=1.2)
 box(0.5, 13.0, 13.5, 4.3, FILL["in"])
