@@ -47,7 +47,7 @@ ROWS = {"thumb": (0.705, 0.285), "label": (0.645, 0.045), "title": (0.535, 0.10)
         "probs": (0.345, 0.03), "bars": (0.035, 0.30)}
 hdr = fig.add_axes([0, 0, LEFT - 0.01, 1]); hdr.set_axis_off(); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
 for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("title", "Title\n(translated)"),
-                 ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2")):
+                 ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2:\nP(clickbait)")):
     y0, h = ROWS[key]
     hdr.text(0.0, y0 + h - 0.004 if key != "probs" else y0 + h / 2, lab, fontsize=6.6, color=TEXT2,
              va="top" if key != "probs" else "center", linespacing=1.2)
@@ -95,6 +95,6 @@ for k, (vid, verdict, title, content) in enumerate(EX):
     for sp in b.spines.values():
         sp.set_visible(False)
     b.grid(False)
-fig.text(LEFT, 0.0, "Bars: Gemini Decision 2's probability of \u201cyes\u201d to each rubric question (red: deception "
-         "features; gray: context). Dots: the three labelers (red = clickbait).", fontsize=6, color=TEXT2)
+fig.text(LEFT, 0.0, "Bars: the model's probability of \u201cyes\u201d to each rubric question (red: signs of deception; gray: "
+         "context). Dots: the three labelers (red = said clickbait).", fontsize=6, color=TEXT2)
 save(fig, "examples")

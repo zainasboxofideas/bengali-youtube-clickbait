@@ -77,7 +77,8 @@ cax.set_xticks([-0.8, -0.4, 0, 0.4, 0.8], ["−0.8", "−0.4", "0", "+0.4", "+0.
 cax.tick_params(length=0, pad=1.5)
 for s in cax.spines.values():
     s.set_visible(False)
-fig.text(0.40, 0.044, "towards not clickbait   ←   →   towards clickbait", ha="right", va="center", fontsize=0.1, alpha=0)
-fig.text(0.40, 0.044, "log-odds per SD", ha="right", va="center", fontsize=6, color=TEXT2)
+fig.text(0.40, 0.044, "weight", ha="right", va="center", fontsize=6, color=TEXT2)
+cax.text(0, -1.9, "towards not clickbait", transform=cax.transAxes, ha="left", va="top", fontsize=6, color=TEXT2)
+cax.text(1, -1.9, "towards clickbait", transform=cax.transAxes, ha="right", va="top", fontsize=6, color=TEXT2)
 fig.subplots_adjust(left=0.40, right=0.98, top=0.90, bottom=0.10)
 save(fig, "coefficients")
