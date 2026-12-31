@@ -130,7 +130,7 @@ Clickbait is rare in an even sample of Bengali channels (7.1\% of 7,721 initial 
 Labelers received a bilingual rubric with the definition above, four kinds of title clickbait (false claim; withheld payoff; exaggeration; bait-and-switch), three thumbnail checks, features that are not clickbait on their own (urgency words, capitals, emoji, arrows, shocked faces, light hype), guidance on satire, worked examples and a tie rule (no clear gap means not clickbait). A web tool showed one video at a time: the full-size thumbnail, the title, a Bengali summary of the transcript written by Gemini 2.5 Flash from the transcript alone, the full transcript on request and a link to the video. Labels were binary, final and given without AI tools. Twenty-five labelers gave 69--2,100 labels each (median 500; median 18.6\,s per label); each video went to exactly three different labelers in a fixed random order.
 
 \paragraph{Agreement}
-Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbait votes: 59.8\% are unanimous and 53.0\% have a clickbait majority. Krippendorff's $\alpha$, which corrects agreement for chance (0 is chance, 1 is perfect), is 0.463, moderate for a subjective task; Fleiss' $\kappa$ is the same to three decimals. To give models a human score to beat, we take each label in turn and compare it with the other two labels of the same video, keeping the 10,980 cases where those two agree. A single labeler matches them 81.7\% of the time (macro-F1 0.816, see \cref{sec:method}); we call this the \emph{human reference} and score models on the same cases. Labelers differ mainly in how strict they are. Their clickbait rates range from 30\% to 70\%, and \cref{fig:labels} shows that labelers who catch more clickbait also flag more videos wrongly, as expected when people apply one definition with different thresholds; none labels at random. We therefore treat 2--1 videos as borderline rather than mislabeled.
+Of the 5,000 videos, 1,380, 968, 1,042 and 1,610 received zero to three clickbait votes: 59.8\% are unanimous and 53.0\% have a clickbait majority. Krippendorff's $\alpha$, which corrects agreement for chance (0 is chance, 1 is perfect), is 0.463, moderate for a subjective task; Fleiss' $\kappa$ is the same to three decimals. To give models a human score to beat, we score each labeler as if they were a model. Scoring a held-out annotator against the others is a common way to estimate human performance \citep{rajpurkar2016squad}, and F1 is an established measure of agreement between annotators \citep{hripcsak2005agreement}. We take each label in turn and compare it with the other two labels of the same video, keeping the 10,980 cases where those two agree; their shared label is the reference. A single labeler matches it 81.7\% of the time (macro-F1 0.816, see \cref{sec:method}); we call this the \emph{human reference} and score models on exactly the same cases. Because cases where the other two disagree are left out, many of the hardest videos are excluded, which raises the scores of labelers and models alike: the comparison between them is fair, but 0.816 is not a labeler's accuracy on all videos. Labelers differ mainly in how strict they are. Their clickbait rates range from 30\% to 70\%, and \cref{fig:labels} shows that labelers who catch more clickbait also flag more videos wrongly, as expected when people apply one definition with different thresholds; none labels at random. We therefore treat 2--1 videos as borderline rather than mislabeled.
 
 \begin{figure}[t]
 \centering
@@ -187,24 +187,25 @@ Decision models are cheap enough (US\$21 for all 60,000 requests) for 5-fold cro
 
 \begin{table*}[t]
 \centering
-\caption{Decision models on all 5,000 videos: each fold is predicted by predictors trained on the other four. Columns are the four predictors of \cref{sec:method}, scored by macro-F1 against the majority label (higher is better; 95\% intervals in brackets; failed requests count as wrong). AUC (higher is better) and ECE (calibration error, lower is better) are shown as direct question $\to$ rubric classifier. $\Delta$: rubric classifier minus tuned direct question. Last column: the rubric classifier on the human-reference cases, where a single labeler scores 0.816. Bold: best predictor per model.}
+\caption{Decision models on all 5,000 videos: each fold is predicted by predictors trained on the other four. The four predictors of \cref{sec:method} are scored by macro-F1 against the majority label (higher is better; failed requests count as wrong); the header gives each one's decision rule, where $P(\text{clickbait})$ is the model's direct answer, $\tau$ a cutoff tuned on the training folds, $x_1,\ldots,x_8$ the answers to the eight deception questions and $P(\text{clickbait}\mid\mathbf{x}) = \sigma(w_0 + \mathbf{w}^{\top}\mathbf{x})$ the rubric classifier. 95\% intervals in brackets. AUC (higher is better) and ECE (calibration error, lower is better) compare the direct probability with the rubric classifier's. $\Delta$: rubric classifier minus tuned direct question. Last column: the rubric classifier on the human-reference cases, where a single labeler scores 0.816. Bold: best predictor per model.}
 \label{tab:decision}
 \footnotesize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{@{}lcccccccc@{}}
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}lcccccccccc@{}}
 \toprule
-& \multicolumn{4}{c}{Macro-F1} & & & & Human ref. \\
-\cmidrule(lr){2-5}\cmidrule(lr){9-9}
-Model & Direct & \shortstack{Direct,\\tuned} & \shortstack{Any\\feature} & \shortstack{Rubric\\classifier} & AUC & ECE & \shortstack{$\Delta$ vs.\\tuned} & macro-F1 \\
+& \multicolumn{4}{c}{Macro-F1} & \multicolumn{2}{c}{AUC} & \multicolumn{2}{c}{ECE} & & Human ref. \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){11-11}
+& Direct & \shortstack{Direct,\\tuned} & \shortstack{Any\\feature} & \shortstack{Rubric\\classifier} & & & & & & \\
+Model & \shortstack{\scriptsize $P(\text{clickbait})$\\\scriptsize $\ge 0.5$} & \shortstack{\scriptsize $P(\text{clickbait})$\\\scriptsize $\ge \tau$} & \shortstack{\scriptsize $\max_{i \le 8} x_i$\\\scriptsize $\ge 0.5$} & \shortstack{\scriptsize $P(\text{clickbait}\mid\mathbf{x})$\\\scriptsize $\ge 0.5$} & Direct & Rubric & Direct & Rubric & \shortstack{$\Delta$ vs.\\tuned} & macro-F1 \\
 \midrule
-Gemini Decision 2 & 0.746 {\scriptsize[.709,.776]} & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750,.818]} & 0.842$\to$0.870 & 0.076$\to$0.023 & +0.034 {\scriptsize[.023,.044]} & 0.844 \\
-Microsoft Decision 1.1 & 0.743 {\scriptsize[.715,.767]} & 0.761 & 0.654 & \textbf{0.783} {\scriptsize[.753,.812]} & 0.848$\to$0.868 & 0.122$\to$0.015 & +0.022 {\scriptsize[.006,.038]} & 0.841 \\
-Liquid d1.3 & 0.612 {\scriptsize[.559,.671]} & 0.739 & 0.697 & \textbf{0.780} {\scriptsize[.750,.808]} & 0.826$\to$0.867 & 0.220$\to$0.015 & +0.041 {\scriptsize[.025,.057]} & 0.835 \\
-GPT-6 Luna Decisions & 0.737 {\scriptsize[.706,.764]} & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737,.799]} & 0.823$\to$0.853 & 0.109$\to$0.019 & +0.024 {\scriptsize[.011,.038]} & 0.826 \\
-Jev 1.16 & 0.721 {\scriptsize[.685,.751]} & 0.740 & 0.619 & \textbf{0.757} {\scriptsize[.725,.787]} & 0.815$\to$0.845 & 0.064$\to$0.018 & +0.017 {\scriptsize[.000,.034]} & 0.818 \\
-Perplexity decider 1.2 & 0.582 {\scriptsize[.532,.631]} & 0.749 & 0.691 & \textbf{0.751} {\scriptsize[.718,.782]} & 0.835$\to$0.840 & 0.255$\to$0.035 & +0.002 {\scriptsize[$-$.012,.018]} & 0.804 \\
+Gemini Decision 2 & 0.746 & 0.753 & 0.616 & \textbf{0.787} {\scriptsize[.750,.818]} & 0.842 & 0.870 & 0.076 & 0.023 & +0.034 {\scriptsize[.023,.044]} & 0.844 \\
+Microsoft Decision 1.1 & 0.743 & 0.761 & 0.654 & \textbf{0.783} {\scriptsize[.753,.812]} & 0.848 & 0.868 & 0.122 & 0.015 & +0.022 {\scriptsize[.006,.038]} & 0.841 \\
+Liquid d1.3 & 0.612 & 0.739 & 0.697 & \textbf{0.780} {\scriptsize[.750,.808]} & 0.826 & 0.867 & 0.220 & 0.015 & +0.041 {\scriptsize[.025,.057]} & 0.835 \\
+GPT-6 Luna Decisions & 0.737 & 0.746 & 0.603 & \textbf{0.770} {\scriptsize[.737,.799]} & 0.823 & 0.853 & 0.109 & 0.019 & +0.024 {\scriptsize[.011,.038]} & 0.826 \\
+Jev 1.16 & 0.721 & 0.740 & 0.619 & \textbf{0.757} {\scriptsize[.725,.787]} & 0.815 & 0.845 & 0.064 & 0.018 & +0.017 {\scriptsize[.000,.034]} & 0.818 \\
+Perplexity decider 1.2 & 0.582 & 0.749 & 0.691 & \textbf{0.751} {\scriptsize[.718,.782]} & 0.835 & 0.840 & 0.255 & 0.035 & +0.002 {\scriptsize[$-$.012,.018]} & 0.804 \\
 \midrule
-\multicolumn{8}{@{}l}{Human reference: one labeler against the agreeing other two (10,980 cases)} & 0.816 \\
+\multicolumn{10}{@{}l}{Human reference: one labeler against the agreeing other two (10,980 cases)} & 0.816 \\
 \bottomrule
 \end{tabular}
 \end{table*}
