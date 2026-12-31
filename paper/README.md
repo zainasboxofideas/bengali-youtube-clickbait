@@ -38,7 +38,7 @@ for f in examples labels method benchmark coefficients; do ../.venv/bin/python p
 
 | Figure in paper | File | Script | Reads |
 |---|---|---|---|
-| 1 | `examples.pdf` | `fig_examples.py` | thumbnails, labels, `bench/results/decisions_predictions.csv` |
+| 1 | `examples_table.tex` (+ thumbnails, bar charts) | `fig_examples.py` | thumbnails, labels, `bench/results/decisions_predictions.csv` |
 | 2 | `labels.pdf` (labeler strictness) | `fig_labels.py` | `data/labeled/labeled_3x_2026-12-30.csv`, `data/labeled/ds_2026-12-30_labelers.csv` |
 | 3 | `method.pdf` | `fig_method.py` | one thumbnail (illustration only) |
 | 4 | `benchmark.pdf` | `fig_benchmark.py` | `bench/results/fold5_metrics.csv`, `bench/results/fusion_metrics.csv` |
