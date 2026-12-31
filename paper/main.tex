@@ -22,10 +22,10 @@
 
 \begin{document}
 
-\shorttitle{Promise versus delivery: Bengali YouTube clickbait}
+\shorttitle{Dhoka-5K: Bengali YouTube clickbait}
 \shortauthors{M. Zaina}
 
-\title[mode=title]{Promise versus delivery: a multimodal Bengali YouTube clickbait dataset and a rubric-based benchmark of decision models and multimodal LLMs}
+\title[mode=title]{Dhoka-5K: a multimodal Bengali YouTube clickbait dataset with content-aware labels and a benchmark of decision models}
 
 \author[aff1]{Maryam Zaina}\cormark[1]
 \ead{corresponding.author@example.org}% PI: replace
@@ -34,7 +34,7 @@
             country={Country}}
 
 \begin{abstract}
-Clickbait is content whose title or thumbnail is built to attract clicks by hiding, exaggerating or misrepresenting what it delivers. Whether a YouTube video is clickbait therefore depends on its content, yet existing Bengali clickbait datasets are annotated from the title and thumbnail alone. We present \dataset{}, to our knowledge the first Bengali YouTube clickbait dataset labeled with the title, thumbnail and transcript all available: 5,000 videos from 344 channels, each judged independently by three labelers (15,000 labels). On it we conduct the first evaluation of decision models for Bengali clickbait detection. Decision models are a recent class of LLM services, now offered by Google, OpenAI, Microsoft and others, that answer a yes/no question with a probability instead of free text, as automated moderation requires. We encode the labelers' guidelines as ten yes/no questions comparing the thumbnail and title with the content, and train an eleven-parameter logistic regression on a model's answers, the \emph{rubric classifier}. In channel-grouped five-fold cross-validation it outperforms direct prompting for all six decision models and yields well-calibrated probabilities (expected calibration error at most 0.035). The best, on Gemini Decision 2, reaches macro-F1 0.787 and agrees with a two-labeler consensus at least as often as the third labeler does. Six generative multimodal LLMs reach comparable accuracy at higher cost, and supervised baselines on pretrained image and text features remain 0.036 macro-F1 below the best rubric classifier. Across all models, overhyped titles, misleading thumbnail text and unmet thumbnail promises are the strongest signals of clickbait. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
+Clickbait is content whose title or thumbnail is built to attract clicks by hiding, exaggerating or misrepresenting what it delivers. Whether a YouTube video is clickbait therefore depends on its content, yet existing Bengali clickbait datasets are annotated from the title and thumbnail alone. We present \dataset{} (from the Bengali \emph{dhoka}, deception), to our knowledge the first Bengali YouTube clickbait dataset labeled with the title, thumbnail and transcript all available: 5,000 videos from 344 channels, each judged independently by three labelers (15,000 labels). On it we conduct the first evaluation of decision models for Bengali clickbait detection. Decision models are a recent class of LLM services, now offered by Google, OpenAI, Microsoft and others, that answer a yes/no question with a probability instead of free text, as automated moderation requires. We encode the labelers' guidelines as ten yes/no questions comparing the thumbnail and title with the content, and train an eleven-parameter logistic regression on a model's answers, the \emph{rubric classifier}. In channel-grouped five-fold cross-validation it outperforms direct prompting for all six decision models and yields well-calibrated probabilities (expected calibration error at most 0.035). The best, on Gemini Decision 2, reaches macro-F1 0.787 and agrees with a two-labeler consensus at least as often as the third labeler does. Six generative multimodal LLMs reach comparable accuracy at higher cost, and supervised baselines on pretrained image and text features remain 0.036 macro-F1 below the best rubric classifier. Across all models, overhyped titles, misleading thumbnail text and unmet thumbnail promises are the strongest signals of clickbait. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
 \end{abstract}
 
 \begin{keywords}
