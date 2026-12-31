@@ -38,7 +38,7 @@
             country={Country}}
 
 \begin{abstract}
-Whether a YouTube video is clickbait depends on what it contains: a title or thumbnail misleads only if the video fails to deliver on it. Existing Bengali clickbait datasets are labeled from the title and thumbnail alone. We introduce \dataset{}, 5,000 Bengali YouTube videos from 344 channels with thumbnails, titles, auto-caption transcripts and metadata, each judged by three labelers who had the transcript (15,000 labels; Krippendorff's $\alpha = 0.46$). We freeze the labelers' guidelines as ten yes/no questions that compare the thumbnail and the title with the content, and fit a logistic regression on a model's answers, the \emph{rubric classifier}. For six typed decision models it beats asking the model directly in 5-fold cross-validation, gives calibrated probabilities, and at best (Gemini Decision 2, macro-F1 0.787) agrees with two labelers' consensus as often as a third labeler does. On a held-out fold, six generative multimodal LLMs reach similar accuracy at higher cost, but gain from the rubric only when they answer with graded probabilities. \pending{Supervised-baseline sentence.} Models find the same content categories hard as people do (Spearman $\rho = 0.87$), and overhyped titles, misleading thumbnail text and unmet thumbnail promises carry the most weight.
+Whether a YouTube video is clickbait depends on what it contains: a title or thumbnail misleads only if the video fails to deliver on it. Existing Bengali clickbait datasets are labeled from the title and thumbnail alone. We introduce \dataset{}, 5,000 Bengali YouTube videos from 344 channels with thumbnails, titles, auto-caption transcripts and metadata, each judged by three labelers who had the transcript (15,000 labels; Krippendorff's $\alpha = 0.46$). We freeze the labelers' guidelines as ten yes/no questions that compare the thumbnail and the title with the content, and fit a logistic regression on a model's answers, the \emph{rubric classifier}. For six typed decision models it beats asking the model directly in 5-fold cross-validation, gives calibrated probabilities, and at best (Gemini Decision 2, macro-F1 0.787) agrees with two labelers' consensus as often as a third labeler does. On a held-out fold, six generative multimodal LLMs reach similar accuracy at higher cost, but gain from the rubric only when they answer with graded probabilities. \pending{Supervised-baseline sentence.} Models find the same content categories hard as people do (Spearman $\rho = 0.87$), and overhyped titles, misleading thumbnail text and unmet thumbnail promises carry the most weight. The dataset is available at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
 \end{abstract}
 
 \begin{keyword}
@@ -61,7 +61,7 @@ The labelers' guidelines reduce to two comparisons: the thumbnail against the co
 
 Our contributions are:
 \begin{enumerate}[label=(\roman*)]
-  \item \textbf{Resource.} \dataset{}, with all 15,000 labels under anonymous labeler codes, a Dawid--Skene posterior per video and five channel-grouped folds (\cref{sec:dataset}).
+  \item \textbf{Resource.} \dataset{}, with all 15,000 labels under anonymous labeler codes, a Dawid--Skene posterior per video and five channel-grouped folds (\cref{sec:dataset}), released at \url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}.
   \item \textbf{Method.} A frozen two-check rubric and an eleven-parameter classifier on its answers that works with any model that returns probabilities (\cref{sec:rubric}).
   \item \textbf{Benchmark.} Twelve LLMs and supervised image and text baselines under one protocol, with channel-bootstrap intervals, a human reference on the same items and per-video costs (\cref{sec:results}).
   \item \textbf{Analysis.} Which rubric features predict the label across models, where models and people fail, and what the rubric changes on individual videos (\cref{sec:analysis}).
@@ -72,7 +72,7 @@ Our contributions are:
 \label{sec:related}
 
 \paragraph{Clickbait datasets}
-Headline datasets moved from binary labels to crowd-rated clickbait strength \citep{potthast2018challenge}, and later work generates the ``spoiler'' that a headline withholds \citep{hagen2022spoiling}. Video detectors use metadata, comments and engagement \citep{shang2019reliable,varshney2021unified,gothankar2022youtube}. YTClickbait21K \citep{islam2026ytclickbait} labels 21,238 videos from titles, descriptions, statistics and thumbnails; ThumbnailTruth \citep{naveed2025thumbnailtruth} gives LLMs subtitles to flag misleading thumbnails, without Bengali. For Bengali, BanglaBait \citep{mahtab2023banglabait} labels news articles, BaitBuster-Bangla \citep{imran2024baitbuster} labels 253,070 videos automatically, and BanClickThumb \citep{islam2026banclickthumb} labels 7,147 thumbnail--title pairs. \Cref{tab:datasets} compares them: none gave annotators the spoken content. BanClickThumb reports Cohen's $\kappa$ of 0.83--0.93, but this is not directly comparable to our $\alpha$: its paper does not state whether $\kappa$ was computed before or after the annotators' structured discussion, its annotators saw only the thumbnail and title, and the pool from which its pairs were drawn is not reported, whereas our labels are independent, unadjudicated and include deliberately sampled borderline videos.\pitodo{re-check these three statements against the BanClickThumb PDF}
+Headline datasets moved from binary labels to crowd-rated clickbait strength \citep{potthast2018challenge}, and later work generates the ``spoiler'' that a headline withholds \citep{hagen2022spoiling}. Video detectors use metadata, comments and engagement \citep{shang2019reliable,varshney2021unified,gothankar2022youtube}. YTClickbait21K \citep{islam2026ytclickbait} labels 21,238 videos from titles, descriptions, statistics and thumbnails; ThumbnailTruth \citep{naveed2025thumbnailtruth} gives LLMs subtitles to flag misleading thumbnails, without Bengali. For Bengali, BanglaBait \citep{mahtab2023banglabait} labels news articles, BaitBuster-Bangla \citep{imran2024baitbuster} labels 253,070 videos automatically, and BanClickThumb \citep{islam2026banclickthumb} labels 7,147 thumbnail--title pairs. \Cref{tab:datasets} compares them: none gave annotators the spoken content. The agreement figures in \cref{tab:datasets} are not directly comparable with ours. BanClickThumb reports Cohen's and Fleiss' $\kappa$ of 0.83--0.93 for a protocol in which disagreements between annotators were resolved through structured discussion, and does not state whether $\kappa$ was measured before or after that discussion. Agreement after discussion measures how well a group reaches consensus; agreement between independent judgments, as we report, measures how consistently individuals apply the definition, and is lower on subjective tasks. Its annotators also saw only the thumbnail and title, and its pairs were collected with approximate class balance from an unreported pool. Our 15,000 labels are independent, never discussed or adjudicated, and include borderline videos sampled on purpose.
 
 \paragraph{Disagreement and aggregation}
 Disagreement on subjective tasks can be signal rather than noise \citep{aroyo2015truth,pavlick2019inherent,plank2022variation}, and models can be evaluated against label distributions \citep{uma2021disagreement}. Latent-class models such as Dawid--Skene \citep{dawid1979maximum}, fitted by EM \citep{dempster1977em}, estimate labelers' error rates jointly with the true labels.
@@ -82,7 +82,7 @@ LLMs serve as annotators \citep{gilardi2023chatgpt,jo2026harmful} and judges \ci
 
 \begin{table}[t]
 \centering
-\caption{Clickbait datasets close to ours: what annotators saw when labeling, and reported agreement (not directly comparable; see text).}
+\caption{Clickbait datasets close to ours: what annotators saw when labeling, and reported agreement. Agreement is not directly comparable across rows: BanClickThumb resolved disagreements through annotator discussion, whereas our labels are independent and unadjudicated (see text).}
 \label{tab:datasets}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -92,12 +92,12 @@ Dataset & Items & Annotators saw & Agreement \\
 \midrule
 BanglaBait & 15,056 news & title, body & \pitodo{check} \\
 BaitBuster-Bangla & 253,070 videos & automated & -- \\
-BanClickThumb & 7,147 videos & thumbnail, title & $\kappa$ 0.83--0.93 \\
+BanClickThumb & 7,147 videos & thumbnail, title & $\kappa$ 0.83--0.93$^{\dagger}$ \\
 YTClickbait21K$^{*}$ & 21,238 videos & title, metadata, thumbnail & $\kappa = 0.65$ \\
 \dataset{} (ours) & 5,000 videos & thumbnail, title, summary, transcript, video & $\alpha = 0.46$ \\
 \bottomrule
 \end{tabular}\\[2pt]
-{\scriptsize $^{*}$Multilingual; the others are Bengali.}
+{\scriptsize $^{*}$Multilingual; the others are Bengali. $^{\dagger}$Disagreements resolved by discussion; not stated whether $\kappa$ was measured before or after.}
 \end{table}
 
 %% ===========================================================================
