@@ -79,7 +79,11 @@ def main():
             "tags", "hashtags", "thumbnail", "transcript", "summary",
             "label", "n_clickbait", "unanimous", "dawid_skene_p_clickbait", "dawid_skene_label",
             "label_1", "label_2", "label_3", "labeler_1", "labeler_2", "labeler_3",
-            "seconds_1", "seconds_2", "seconds_3", "gemini_label", "gemini_p_clickbait"]
+            "seconds_1", "seconds_2", "seconds_3", "gemini_label", "gemini_p_clickbait", "fold", "generative_train"]
+    F = pd.read_csv(ROOT / "data/splits/folds_v1.csv")[["video_id", "fold"]]
+    G = set(pd.read_csv(ROOT / "data/splits/generative_train_v1.csv").video_id)
+    V = V.merge(F, on="video_id", how="left").assign(generative_train=lambda d: d.video_id.isin(G))
+    assert V.fold.notna().all() and V.generative_train.sum() == 250
     V = V.sort_values("video_id").reset_index(drop=True)
     n = (len(V) + SHARD_ROWS - 1) // SHARD_ROWS
     for s in range(n):

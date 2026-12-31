@@ -2,7 +2,7 @@
 language:
 - bn
 license: cc-by-nc-4.0
-pretty_name: Bengali YouTube Clickbait (5K)
+pretty_name: BanglaTubeBait
 size_categories:
 - 1K<n<10K
 task_categories:
@@ -31,10 +31,13 @@ configs:
     path: data/labelers.parquet
 ---
 
-# Bengali YouTube Clickbait (5K)
+# BanglaTubeBait
 
-5,000 Bengali YouTube videos, each labeled **clickbait / not clickbait** by 3 independent human labelers, with
-the title, thumbnail image, transcript and metadata of every video.
+5,000 Bengali YouTube videos, each labeled **clickbait / not clickbait** by 3 independent human labelers who had
+the title, thumbnail and transcript available, with the title, thumbnail image, transcript and metadata of every
+video.
+
+Code, benchmark and paper: <https://github.com/zainasboxofideas/bengali-youtube-clickbait>
 
 ## Definition
 
@@ -69,6 +72,10 @@ alone makes a video clickbait. Labelers were guided by four kinds of clickbait: 
   codes (`L01`…), and seconds spent.
 - `gemini_label`, `gemini_p_clickbait`: a Gemini 2.5 Flash pre-screen from title + thumbnail only, used to
   sample the dataset (see below). **Not a ground-truth label.**
+- `fold` (1–5): channel-grouped cross-validation fold; all videos of a channel share a fold. **Fold 5 is the
+  official test set** (997 videos, 59 channels); train on folds 1–4.
+- `generative_train`: the 250 videos (from folds 1–4, stratified by label) used to train every predictor in the
+  paper's cross-model comparison on fold 5.
 
 ### `annotations` fields
 
@@ -118,13 +125,14 @@ time.
 
 ## Privacy
 
-Labelers are identified only by anonymous codes. No labeler names or contact details are included.
+Labelers are identified only by anonymous codes. No labeler names or contact details are included. Video
+descriptions are reproduced as published and may contain contact details that creators posted publicly.
 
 ## Citation
 
 ```bibtex
-@misc{bengali_youtube_clickbait_5k_2026,
-  title        = {Bengali YouTube Clickbait (5K)},
+@misc{banglatubebait_2026,
+  title        = {{BanglaTubeBait}: a multimodal {Bengali} {YouTube} clickbait dataset},
   author       = {Zaina, Maryam},
   year         = {2026},
   publisher    = {Hugging Face},

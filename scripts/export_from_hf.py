@@ -3,7 +3,9 @@
     python scripts/export_from_hf.py [--src DIR]      # DIR: a local snapshot of the HF dataset (default: download)
 
 Writes data/labeled/labeled_3x_2026-12-30.csv, data/labeled/ds_2026-12-30_aggregated.csv,
-data/labeled/ds_2026-12-30_labelers.csv, data/thumbnails/<id>.jpg and data/transcripts/captions/<id>.txt.
+data/labeled/ds_2026-12-30_labelers.csv, the folds (data/splits/folds_v1.csv, data/splits/generative_train_v1.csv),
+data/thumbnails/<id>.jpg and data/transcripts/captions/<id>.txt. The repository holds no data; everything comes
+from the Hugging Face release.
 The column names match what bench/*.py and paper/scripts/*.py expect. Meant for a fresh clone: it refuses to
 overwrite existing files under data/ unless --force is given (the authors' own copies hold more columns).
 """
@@ -21,9 +23,9 @@ ap.add_argument("--src", help="local snapshot of the HF dataset repo")
 ap.add_argument("--force", action="store_true", help="overwrite existing files under data/")
 a = ap.parse_args()
 targets = [ROOT / "data/labeled/labeled_3x_2026-12-30.csv", ROOT / "data/labeled/ds_2026-12-30_aggregated.csv",
-           ROOT / "data/labeled/ds_2026-12-30_labelers.csv"]
+           ROOT / "data/labeled/ds_2026-12-30_labelers.csv", ROOT / "data/splits/folds_v1.csv"]
 if not a.force and any(t.exists() for t in targets):
-    raise SystemExit("data/labeled/ already has label files; pass --force to overwrite them")
+    raise SystemExit("data/ already has label or split files; pass --force to overwrite them")
 src = Path(a.src) if a.src else None
 if src is None:
     from huggingface_hub import snapshot_download
@@ -42,6 +44,11 @@ pd.DataFrame({"video_id": V.video_id, "n_clickbait": V.n_clickbait, "majority": 
     out / "ds_2026-12-30_aggregated.csv", index=False)
 pd.read_parquet(src / "data/labelers.parquet").rename(columns={"sensitivity": "sens", "specificity": "spec"}).to_csv(
     out / "ds_2026-12-30_labelers.csv", index=False)
+
+splits = ROOT / "data/splits"
+splits.mkdir(parents=True, exist_ok=True)
+V.sort_values(["fold", "video_id"])[["video_id", "channel_id", "fold"]].to_csv(splits / "folds_v1.csv", index=False)
+V[V.generative_train][["video_id", "fold", "label"]].to_csv(splits / "generative_train_v1.csv", index=False)
 
 (ROOT / "data/thumbnails").mkdir(parents=True, exist_ok=True)
 (ROOT / "data/transcripts/captions").mkdir(parents=True, exist_ok=True)

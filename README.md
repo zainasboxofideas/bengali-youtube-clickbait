@@ -1,7 +1,7 @@
-# Bengali YouTube clickbait: dataset and rubric-based benchmark
+# BanglaTubeBait: Bengali YouTube clickbait dataset and benchmark
 
-Code, frozen rubric, prompts and model outputs for the paper *Promise versus delivery: a multimodal Bengali
-YouTube clickbait dataset and a rubric-based benchmark of decision models and multimodal LLMs*.
+Code, rubric, prompts and model outputs for the paper *BanglaTubeBait: a multimodal Bengali YouTube clickbait
+dataset with content-aware labels and a benchmark of decision models*.
 
 The dataset itself (5,000 videos, thumbnails, titles, transcripts, metadata, 15,000 labels, Dawid–Skene
 posteriors, folds) is on Hugging Face:
@@ -17,7 +17,6 @@ posteriors, folds) is on Hugging Face:
 | `src/` | Collection pipeline: channel discovery, scraping, caption language check, pre-screen, summaries, release |
 | `scripts/` | Sampling and rebalancing, label aggregation (Dawid–Skene), folds, release builders |
 | `labeling_site/` | The FastAPI labeling tool (one video at a time, no going back) |
-| `data/splits/` | Channel-grouped folds (`folds_v1.csv`) and the 250-video training sample for generative models |
 | `bench/run_decisions.py` | Decision-model requests (direct and rubric), including the transcript length fallback |
 | `bench/run_generative.py` | Generative-LLM requests with the same inputs and question wording |
 | `bench/analyze_decisions.py` | 5-fold evaluation: predictors, rubric classifier, bootstrap intervals, coefficients, learning curve |
@@ -36,7 +35,8 @@ pip install pandas numpy scipy scikit-learn pyarrow huggingface_hub python-doten
             torch torchvision timm transformers sentencepiece matplotlib
 ```
 
-On a fresh clone, first rebuild the label files, thumbnails and transcripts from the Hugging Face release, and
+This repository contains no data. On a fresh clone, first download the dataset from Hugging Face, which writes the
+label files, folds, thumbnails and transcripts under `data/`, and
 unpack the raw model answers:
 
 ```bash

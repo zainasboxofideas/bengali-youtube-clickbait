@@ -2,11 +2,12 @@
 .env
 .env.*
 *.pem
-.claude/settings.local.json
+.claude/
 
 # data: raw files, label backups (labeler emails), check videos, thumbnails, transcripts — never commit
-data/*
-!data/splits/
+data/
+# collection inputs (channel lists with sample titles): data, not code
+config/*.csv
 # labeling site: live DB (labeler emails) and personal links
 labeling_site/*.sqlite3
 labeling_site/*.sqlite3-*
