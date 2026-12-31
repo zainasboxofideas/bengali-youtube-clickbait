@@ -25,7 +25,7 @@ cd paper
 tectonic -X compile main.tex
 ```
 
-The main text is 11 pages, references 2. Figures use DejaVu Sans in a plain seaborn-like style (`scripts/style.py`); thumbnails in Figure 1 are read from
+The main text is 11 pages, references 2. Figures use DejaVu Sans in a plain seaborn-like style (`scripts/style.py`); Bengali titles in Figure 1 use Noto Sans Bengali (`scripts/fonts/`, SIL Open Font License) shaped with Pillow + raqm; thumbnails in Figure 1 are read from
 `data/thumbnails/` (on a fresh clone, run `scripts/export_from_hf.py` in the project root to get them from the HF release).
 
 ## Regenerating the figures

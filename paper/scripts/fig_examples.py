@@ -5,11 +5,12 @@ of the Bengali title and of the labelers' summary (native-speaker check pending)
     ../.venv/bin/python paper/scripts/fig_examples.py
 """
 import textwrap
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from style import FEATS, GROUPS, QUESTION, RES, ROOT, TEXT, TEXT2, feature_style, save, setup
 
@@ -30,17 +31,53 @@ EX = [
      "A trek to a remote hilltop resort with no electricity or road; the route, costs, food and view are shown. "
      "Thumbnail text: \u201cIn Bangladesh: one hill, one resort!\u201d"),
 ]
+# Bengali titles as published, with the channel / creator name and an emoji removed (channels are not named)
+BN = {"X7D53AQmzkk": "ভয়ংকর দ্বীপে ২৪ ঘণ্টা বেঁচে থাকার লড়াই | Living On A Island For 24 Hrs Challenge",
+      "DGF-NDR9pZM": "ইন্টার মিলান নিজ হাতে বার্নাব্যুর রাতটা রিয়াল মাদ্রিদকে উপহার দিয়েছে?",
+      "HUQHAFIgvAA": "বান্দারবানে নির্জন পাহাড়ে একটাই রিসোর্ট | Ekhaitong Valley | সাবধান ! সবার জন্য না"}
+BN_FONT = Path(__file__).parent / "fonts/NotoSansBengali-Regular.ttf"   # SIL Open Font License
+
+
+def bengali(text, width_in, pt, dpi=600):
+    """Render a Bengali title with proper shaping (Pillow + raqm), wrapped to width_in inches; Bengali words use
+    Noto Sans Bengali, other words (Latin, '|') use DejaVu Sans like the rest of the figure. Returns an RGBA image."""
+    from matplotlib import font_manager
+    px = round(pt / 72 * dpi)
+    bn = ImageFont.truetype(str(BN_FONT), px, layout_engine=ImageFont.Layout.RAQM)
+    la = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), round(px * 0.86), layout_engine=ImageFont.Layout.RAQM)
+    pick = lambda w: bn if any("\u0980" <= ch <= "\u09ff" for ch in w) else la
+    space, maxw = la.getlength(" "), width_in * dpi
+    lines, cur, x = [], [], 0.0
+    for w in text.split():
+        wl = pick(w).getlength(w)
+        if cur and x + space + wl > maxw:
+            lines.append(cur); cur, x = [], 0.0
+        x = x + (space if cur else 0) + wl
+        cur.append(w)
+    lines.append(cur)
+    lh = round(px * 1.55)
+    img = Image.new("RGBA", (round(maxw), lh * len(lines) + round(px * 0.5)), (255, 255, 255, 0))
+    d = ImageDraw.Draw(img)
+    for i, ws in enumerate(lines):
+        x = 0.0
+        for w in ws:
+            f = pick(w)
+            d.text((x, i * lh + round(px * 1.15)), w, font=f, fill=(25, 25, 25, 255), anchor="ls")
+            x += f.getlength(w) + space
+    return img
+
+
 L = pd.read_csv(ROOT / "data/labeled/labeled_3x_2026-12-30.csv").set_index("video_id")
 P = pd.read_csv(RES / "decisions_predictions.csv")
 P = P[P.model == "google/gemini-decision-2"]
 
-fig = plt.figure(figsize=(7.0, 5.9))
+fig = plt.figure(figsize=(7.0, 6.4))
 LEFT, gapx = 0.155, 0.022
 W = (1 - LEFT - 2 * gapx) / 3
-ROWS = {"thumb": (0.755, 0.24), "label": (0.705, 0.038), "title": (0.615, 0.085), "video": (0.49, 0.118),
-        "probs": (0.455, 0.028), "bars": (0.235, 0.2)}
+ROWS = {"thumb": (0.78, 0.215), "label": (0.737, 0.034), "bn": (0.655, 0.075), "title": (0.592, 0.07),
+        "video": (0.47, 0.1), "probs": (0.44, 0.026), "bars": (0.24, 0.183)}
 hdr = fig.add_axes([0, 0, LEFT - 0.01, 1]); hdr.set_axis_off(); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
-for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("title", "Title\n(translated)"),
+for key, lab in (("thumb", "Thumbnail"), ("label", "Human labels"), ("bn", "Title\n(Bengali)"), ("title", "Title\n(translated)"),
                  ("video", "What the\nvideo shows"), ("probs", "Gemini Decision 2:\nP(clickbait)"), ("bars", "Gemini Decision 2:\nprobability of\n\u201cyes\u201d to each\nrubric question")):
     y0, h = ROWS[key]
     hdr.text(0.0, y0 + h - 0.004 if key != "probs" else y0 + h / 2, lab, fontsize=6.6, color=TEXT2,
@@ -59,7 +96,12 @@ for k, (vid, verdict, title, content) in enumerate(EX):
     t.text(0.07, 0.11, verdict, color="white", fontsize=6.8, va="center")
     for j, v in enumerate(votes):
         t.add_patch(Circle((1.32 + j * 0.15, 0.11), 0.055, fc=RED if v else BLUE, ec="none"))
-    for key, txt, size, wrap in (("title", title, 6.8, 40), ("video", content, 6.3, 44)):
+    y0, h = ROWS["bn"]
+    t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
+    im = bengali(BN[vid], W * 7.0, 6.6)
+    t.imshow(im, extent=(0, im.width, im.height, 0)); t.set_xlim(0, im.width)
+    t.set_ylim(h * 6.4 * 600, 0)
+    for key, txt, size, wrap in (("title", title, 6.8, 40), ("video", content, 6.3, 41)):
         y0, h = ROWS[key]
         t = fig.add_axes([x0, y0, W, h]); t.set_axis_off()
         t.text(0, 1, "\n".join(textwrap.wrap(txt, wrap)), fontsize=size, color=TEXT, va="top", linespacing=1.3,
