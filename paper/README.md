@@ -63,4 +63,4 @@ Everything pending is red in the PDF. Search `main.tex` for `\pending`, `\tbd`, 
 4. **Fold-5 comparison table** (`tab:fold5`) for all twelve models plus the human reference.
 5. Abstract, contributions and conclusion sentences on generative and supervised results.
 6. Error analysis (Section 7.4).
-7. Authors, affiliations, ethics approval, labeler recruitment/payment, CRediT, data and code URLs.
+7. CRediT statement and highlights, if the journal asks for them.

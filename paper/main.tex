@@ -23,14 +23,16 @@
 \begin{document}
 
 \shorttitle{BanglaTubeBait: Bengali YouTube clickbait}
-\shortauthors{M. Zaina}
+\shortauthors{M. Zaina and M. R. Jani}
 
 \title[mode=title]{BanglaTubeBait: a multimodal Bengali YouTube clickbait dataset with content-aware labels and a benchmark of decision models}
 
 \author[aff1]{Maryam Zaina}\cormark[1]
 \ead{20210652877maryam@juniv.edu}
+
+\author[aff1]{Md. Rafsan Jani}
 \cortext[1]{Corresponding author.}
-\affiliation[aff1]{organization={Jahangirnagar University},
+\affiliation[aff1]{organization={Department of Computer Science and Engineering, Jahangirnagar University},
             city={Savar, Dhaka},
             country={Bangladesh}}
 
@@ -344,7 +346,7 @@ The rubric classifiers are right on 84.8--89.2\% of unanimous videos but on only
 \label{sec:limitations}
 
 \paragraph{Labels and sample}
-Agreement is moderate, and much of the disagreement is a difference of threshold; the majority label is a reference, not the truth, which is why we release all labels and soft labels. The sample was balanced with an LLM pre-screen and includes channels chosen because they are clickbait-prone, so the 53.0\% clickbait rate and the category mix do not represent Bengali YouTube, and precision on a natural stream would be lower. A Gemini model selected the sample and wrote the summaries labelers read, so Gemini-family results should be read with caution. The author, a native Bengali speaker, spot-checked a sample of summaries against their transcripts and found them faithful to the content.
+Agreement is moderate, and much of the disagreement is a difference of threshold; the majority label is a reference, not the truth, which is why we release all labels and soft labels. The sample was balanced with an LLM pre-screen and includes channels chosen because they are clickbait-prone, so the 53.0\% clickbait rate and the category mix do not represent Bengali YouTube, and precision on a natural stream would be lower. A Gemini model selected the sample and wrote the summaries labelers read, so Gemini-family results should be read with caution. The first author, a native Bengali speaker, checked 100 summaries against their videos and found all of them faithful to the content.
 
 \paragraph{Inputs and models}
 Requiring Bengali auto-captions excludes videos with little speech, and captions contain recognition errors. Models do not see the video's visual track. The rubric questions are in English; Bengali prompts were not tested. Each model was run once with fixed prompts in December 2026, and hosted models change without notice. The coefficients describe how model-scored, correlated features relate to the labels, not how labelers reasoned.

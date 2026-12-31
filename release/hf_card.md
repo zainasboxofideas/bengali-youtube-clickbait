@@ -134,7 +134,7 @@ descriptions are reproduced as published and may contain contact details that cr
 ```bibtex
 @misc{banglatubebait_2026,
   title        = {{BanglaTubeBait}: a multimodal {Bengali} {YouTube} clickbait dataset},
-  author       = {Zaina, Maryam},
+  author       = {Zaina, Maryam and Jani, Md. Rafsan},
   year         = {2026},
   publisher    = {Hugging Face},
   howpublished = {\url{https://huggingface.co/datasets/bruteforcebun/bengali-youtube-clickbait-5k}}
